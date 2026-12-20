@@ -45,6 +45,7 @@ def show_report(title, items):
     st.markdown(f"<h3 class='no-print'>📄 معاينة التقرير الرسمي ({len(st.session_state.all_rep)} بنود)</h3>", unsafe_allow_html=True)
     st.markdown(html, unsafe_allow_html=True)
     st.info("💡 للطباعة أو الحفظ كملف PDF نظيف بالشعار والترويسة: اضغط Ctrl + P (أو مشاركة -> طباعة من الجوال).")
+    st.download_button("⬇️ تحميل التقرير الرسمي كملف جاهز للطباعة (HTML/PDF)", data=f"<!DOCTYPE html><html dir='rtl'><head><meta charset='utf-8'><title>{project_name}</title></head><body style='margin:20px;'>{html}<script>window.onload=function(){{window.print();}}</script></body></html>", file_name=f"Report_{project_name}.html", mime="text/html")
 
 if section == "🏠 الرئيسية":
     st.title("🏢 أهلاً بك في منصة Elevation Tech الهندسية")
