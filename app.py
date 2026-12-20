@@ -24,7 +24,7 @@ with st.sidebar:
 
 import base64
 
-def show_report(title, items, svg="")
+def show_report(title, items, svg=""):
     st.session_state.all_rep.append((title, items, svg))
     logo_html = ""
     if os.path.exists("logo.png"):
