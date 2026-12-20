@@ -135,35 +135,50 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                 load = max(320, math.floor((area * 380) / 75) * 75)
                 prs = math.floor(load / 75)
                 door_op = 80 if cab_w >= 110 else 70
+                car_rail = "T70-1/B" if load <= 630 else ("T89/B" if load <= 1000 else "T127/B")
+                cwt_rail = "T50/A" if load <= 1000 else "T70-1/B"
+                car_dbg = cab_w + 12 if "90°" not in doors_cfg else int(math.hypot(cab_w, cab_d) + 10)
+                cwt_dbg = int((cab_w * 0.6) + 8) if cw == "خلفي (Rear)" else int((cab_d * 0.6) + 8)
                 sc = min(220 / sw, 220 / sd)
                 W, D, cw_px, cd_px, dop_px = sw * sc, sd * sc, cab_w * sc, cab_d * sc, door_op * sc
                 ox, oy = 60, 45
                 cx, cy = ox + (W - cw_px) / 2, oy + (D - cd_px) / 2
-                cwt_svg = f"<rect x='{ox + (W - cw_px*0.6)/2}' y='{oy + 6}' width='{cw_px*0.6}' height='10' fill='#64748b'/><text x='{ox+W/2}' y='{oy+14}' font-size='8' fill='white' text-anchor='middle'>CWT</text>" if cw == "خلفي (Rear)" else f"<rect x='{ox + 6}' y='{oy + (D - cd_px*0.6)/2}' width='10' height='{cd_px*0.6}' fill='#64748b'/>"
-                d_front = f"<rect x='{cx + (cw_px - dop_px)/2}' y='{oy + D - 8}' width='{dop_px}' height='12' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{cx + cw_px/2}' y1='{oy + D - 8}' x2='{cx + cw_px/2}' y2='{oy + D + 4}' stroke='#0f2942' stroke-width='1.5'/>"
+                if "90°" in doors_cfg:
+                    rails_svg = f"<circle cx='{cx-6}' cy='{cy-6}' r='4' fill='#0284c7'/><circle cx='{cx+cw_px+6}' cy='{cy+cd_px+6}' r='4' fill='#0284c7'/>"
+                else:
+                    rails_svg = f"<rect x='{cx-10}' y='{cy+cd_px/2-3}' width='10' height='6' fill='#0284c7'/><rect x='{cx+cw_px}' y='{cy+cd_px/2-3}' width='10' height='6' fill='#0284c7'/>"
+                if cw == "خلفي (Rear)":
+                    cw_w = cw_px * 0.6
+                    cwt_svg = f"<rect x='{ox+(W-cw_w)/2}' y='{oy+8}' width='{cw_w}' height='9' fill='#64748b'/><rect x='{ox+(W-cw_w)/2-7}' y='{oy+10}' width='7' height='5' fill='#334155'/><rect x='{ox+(W+cw_w)/2}' y='{oy+10}' width='7' height='5' fill='#334155'/><text x='{ox+W/2}' y='{oy+15}' font-size='7' fill='white' text-anchor='middle'>CWT</text>"
+                else:
+                    cw_h = cd_px * 0.6
+                    cwt_svg = f"<rect x='{ox+8}' y='{oy+(D-cw_h)/2}' width='9' height='{cw_h}' fill='#64748b'/><rect x='{ox+10}' y='{oy+(D-cw_h)/2-7}' width='5' height='7' fill='#334155'/><rect x='{ox+10}' y='{oy+(D+cw_h)/2}' width='5' height='7' fill='#334155'/>"
+                d_front = f"<rect x='{cx+(cw_px-dop_px)/2}' y='{oy+D-8}' width='{dop_px}' height='12' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{cx+cw_px/2}' y1='{oy+D-8}' x2='{cx+cw_px/2}' y2='{oy+D+4}' stroke='#0f2942' stroke-width='1.5'/>"
                 d_extra = ""
                 if "180°" in doors_cfg:
-                    d_extra = f"<rect x='{cx + (cw_px - dop_px)/2}' y='{oy - 4}' width='{dop_px}' height='12' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{cx + cw_px/2}' y1='{oy - 4}' x2='{cx + cw_px/2}' y2='{oy + 8}' stroke='#0f2942' stroke-width='1.5'/>"
+                    d_extra = f"<rect x='{cx+(cw_px-dop_px)/2}' y='{oy-4}' width='{dop_px}' height='12' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{cx+cw_px/2}' y1='{oy-4}' x2='{cx+cw_px/2}' y2='{oy+8}' stroke='#0f2942' stroke-width='1.5'/>"
                 elif "يمين" in doors_cfg:
-                    d_extra = f"<rect x='{ox + W - 8}' y='{cy + (cd_px - dop_px)/2}' width='12' height='{dop_px}' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{ox + W - 8}' y1='{cy + cd_px/2}' x2='{ox + W + 4}' y2='{cy + cd_px/2}' stroke='#0f2942' stroke-width='1.5'/>"
+                    d_extra = f"<rect x='{ox+W-8}' y='{cy+(cd_px-dop_px)/2}' width='12' height='{dop_px}' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{ox+W-8}' y1='{cy+cd_px/2}' x2='{ox+W+4}' y2='{cy+cd_px/2}' stroke='#0f2942' stroke-width='1.5'/>"
                 elif "يسار" in doors_cfg:
-                    d_extra = f"<rect x='{ox - 4}' y='{cy + (cd_px - dop_px)/2}' width='12' height='{dop_px}' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{ox - 4}' y1='{cy + cd_px/2}' x2='{ox + 8}' y2='{cy + cd_px/2}' stroke='#0f2942' stroke-width='1.5'/>"
+                    d_extra = f"<rect x='{ox-4}' y='{cy+(cd_px-dop_px)/2}' width='12' height='{dop_px}' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{ox-4}' y1='{cy+cd_px/2}' x2='{ox+8}' y2='{cy+cd_px/2}' stroke='#0f2942' stroke-width='1.5'/>"
                 svg_cad = f"""<div style='margin-top:12px; text-align:center; background:#fff; padding:10px; border:1px solid #cbd5e1; border-radius:8px; direction:ltr;'>
-                <div style='font-size:12px; font-weight:bold; color:#0f2942; margin-bottom:5px;'>مخطط المسقط الأفقي للبئر والكابينة (CAD Layout - cm)</div>
-                <svg width='{W+120}' height='{D+90}' xmlns='http://w3.org' style='font-family:sans-serif;'>
+                <div style='font-size:12px; font-weight:bold; color:#0f2942; margin-bottom:5px;'>مخطط المسقط الأفقي والسكك (CAD Layout & Rails - cm)</div>
+                <svg width='{W+120}' height='{D+105}' xmlns='http://w3.org' style='font-family:sans-serif;'>
                     <rect x='{ox-8}' y='{oy-8}' width='{W+16}' height='{D+16}' fill='#e2e8f0' stroke='#334155' stroke-width='2'/>
                     <rect x='{ox}' y='{oy}' width='{W}' height='{D}' fill='#ffffff' stroke='#0f2942' stroke-width='2'/>
                     <rect x='{cx}' y='{cy}' width='{cw_px}' height='{cd_px}' fill='#f8fafc' stroke='#0284c7' stroke-width='2' stroke-dasharray='4,2'/>
-                    {cwt_svg}{d_front}{d_extra}
-                    <text x='{cx + cw_px/2}' y='{cy + cd_px/2 - 4}' font-size='11' font-weight='bold' fill='#0f2942' text-anchor='middle'>CABIN: {cab_w}×{cab_d}</text>
-                    <text x='{cx + cw_px/2}' y='{cy + cd_px/2 + 10}' font-size='9' fill='#475569' text-anchor='middle'>Door: {door_op} cm | {load} kg</text>
+                    {rails_svg}{cwt_svg}{d_front}{d_extra}
+                    <text x='{cx+cw_px/2}' y='{cy+cd_px/2-4}' font-size='11' font-weight='bold' fill='#0f2942' text-anchor='middle'>CABIN: {cab_w}×{cab_d}</text>
+                    <text x='{cx+cw_px/2}' y='{cy+cd_px/2+10}' font-size='9' fill='#475569' text-anchor='middle'>Door: {door_op} cm | {load} kg</text>
                     <line x1='{ox}' y1='{oy-20}' x2='{ox+W}' y2='{oy-20}' stroke='#dc2626' stroke-width='1'/>
                     <text x='{ox+W/2}' y='{oy-24}' font-size='10' font-weight='bold' fill='#dc2626' text-anchor='middle'>Shaft W: {sw} cm</text>
                     <line x1='{ox+W+22}' y1='{oy}' x2='{ox+W+22}' y2='{oy+D}' stroke='#dc2626' stroke-width='1'/>
                     <text x='{ox+W+26}' y='{oy+D/2}' font-size='10' font-weight='bold' fill='#dc2626' transform='rotate(90, {ox+W+26}, {oy+D/2})' text-anchor='middle'>Shaft D: {sd} cm</text>
+                    <line x1='{cx-6}' y1='{oy+D+22}' x2='{cx+cw_px+6}' y2='{oy+D+22}' stroke='#0284c7' stroke-width='1.2'/>
+                    <text x='{ox+W/2}' y='{oy+D+34}' font-size='10' font-weight='bold' fill='#0284c7' text-anchor='middle'>Car DBG: {car_dbg} cm ({car_rail}) | CWT DBG: {cwt_dbg} cm ({cwt_rail})</text>
                 </svg></div>"""
-                st.success(f"مقاس الكابينة الصافي: *{cab_w} × {cab_d} سم* | فتح الباب: *{door_op} سم* | الحمولة: *{load} كجم ({prs} أشخاص)*")
-                show_report("أبعاد ومخطط بئر المصعد", [f"البئر: {sw}×{sd} سم ({dtype})", f"نظام الفتحات: {doors_cfg}", f"الكابينة المقترحة: {cab_w}×{cab_d} سم (فتحة باب {door_op} سم)", f"الحمولة: {load} كجم ({prs} أشخاص)"], svg=svg_cad)
+                st.success(f"الكابينة: *{cab_w}×{cab_d} سم* | *Car DBG: {car_dbg} سم ({car_rail})* | *CWT DBG: {cwt_dbg} سم ({cwt_rail})*")
+                show_report("أبعاد ومخطط بئر وسكك المصعد", [f"البئر: {sw}×{sd} سم ({dtype}) | الفتحات: {doors_cfg}", f"الكابينة: {cab_w}×{cab_d} سم (فتحة باب {door_op} سم) | الحمولة: {load} كجم ({prs} أشخاص)", f"سكك الكابينة: {car_rail} | المسافة البينية Car DBG: {car_dbg} سم", f"سكك الثقل: {cwt_rail} | المسافة البينية CWT DBG: {cwt_dbg} سم"], svg=svg_cad)
     with t2:
         c1, c2 = st.columns(2)
         th = c1.number_input("ارتفاع المشوار الكلي (متر):", 3.0, 200.0, 15.0, 0.5)
