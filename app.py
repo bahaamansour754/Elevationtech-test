@@ -213,6 +213,7 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                     </svg></div>"""
                     st.success(f"الحمولة: *{load} كجم ({prs} أشخاص)* | الكابينة: *{cab_w}×{cab_d} سم* | فتحة الباب: *{door_op}×{door_h} سم* | *Car DBG: {car_dbg} سم*")
                     show_report("مخطط ومقايسة تنفيذية لبئر المصعد (EN 81-20)", [f"البئر الصافي: {sw}×{sd} سم | نظام الفتحات: {doors_cfg}", f"الحمولة المعتمدة: {load} كجم ({prs} أشخاص) | الكابينة الصافية: {cab_w}×{cab_d} سم ({(cab_w*cab_d)/10000:.2f} م²)", f"الباب: {dtype} — الفتحة الصافية: {door_op}×{door_h} سم (الفتحة المعمارية المطلوبة بالجدار: {rough_w}×{rough_h} سم)", f"سكك الكابينة: {car_rail} (Car DBG: {car_dbg} سم | سنتر السكة من الجدار الخلفي: {rail_y_offset} سم)", f"سكك الثقل: {cwt_rail} (CWT DBG: {cwt_dbg} سم) | خلوص التشغيل عند العتب: 3.5 سم"], svg=svg_cad)
+        with t2:
         c1, c2 = st.columns(2)
         th = c1.number_input("ارتفاع المشوار الكلي (متر):", 3.0, 200.0, 15.0, 0.5)
         op = c1.number_input("مجموع Overhead + Pit (متر):", 3.0, 20.0, 5.5, 0.5)
