@@ -144,15 +144,15 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                 ox, oy = 60, 45
                 cx, cy = ox + (W - cw_px) / 2, oy + (D - cd_px) / 2
                 if "90°" in doors_cfg:
-                    rails_svg = f"<circle cx='{cx-6}' cy='{cy-6}' r='4' fill='#0284c7'/><circle cx='{cx+cw_px+6}' cy='{cy+cd_px+6}' r='4' fill='#0284c7'/>"
+                    rails_svg = f"<rect x='{ox}' y='{oy}' width='12' height='12' fill='#0284c7'/><rect x='{ox+W-12}' y='{oy+D-12}' width='12' height='12' fill='#0284c7'/>"
                 else:
-                    rails_svg = f"<rect x='{cx-10}' y='{cy+cd_px/2-3}' width='10' height='6' fill='#0284c7'/><rect x='{cx+cw_px}' y='{cy+cd_px/2-3}' width='10' height='6' fill='#0284c7'/>"
+                    rails_svg = f"<rect x='{ox}' y='{cy+cd_px/2-8}' width='7' height='16' fill='#334155'/><rect x='{ox+7}' y='{cy+cd_px/2-2}' width='10' height='4' fill='#0284c7'/><rect x='{ox+W-7}' y='{cy+cd_px/2-8}' width='7' height='16' fill='#334155'/><rect x='{ox+W-17}' y='{cy+cd_px/2-2}' width='10' height='4' fill='#0284c7'/>"
                 if cw == "خلفي (Rear)":
                     cw_w = cw_px * 0.6
-                    cwt_svg = f"<rect x='{ox+(W-cw_w)/2}' y='{oy+8}' width='{cw_w}' height='9' fill='#64748b'/><rect x='{ox+(W-cw_w)/2-7}' y='{oy+10}' width='7' height='5' fill='#334155'/><rect x='{ox+(W+cw_w)/2}' y='{oy+10}' width='7' height='5' fill='#334155'/><text x='{ox+W/2}' y='{oy+15}' font-size='7' fill='white' text-anchor='middle'>CWT</text>"
+                    cwt_svg = f"<rect x='{ox+(W-cw_w)/2}' y='{oy+12}' width='{cw_w}' height='8' fill='#64748b'/><rect x='{ox+(W-cw_w)/2-10}' y='{oy}' width='10' height='6' fill='#334155'/><rect x='{ox+(W-cw_w)/2-7}' y='{oy+6}' width='4' height='8' fill='#0284c7'/><rect x='{ox+(W+cw_w)/2}' y='{oy}' width='10' height='6' fill='#334155'/><rect x='{ox+(W+cw_w)/2+3}' y='{oy+6}' width='4' height='8' fill='#0284c7'/><text x='{ox+W/2}' y='{oy+19}' font-size='7' fill='white' text-anchor='middle'>CWT</text>"
                 else:
                     cw_h = cd_px * 0.6
-                    cwt_svg = f"<rect x='{ox+8}' y='{oy+(D-cw_h)/2}' width='9' height='{cw_h}' fill='#64748b'/><rect x='{ox+10}' y='{oy+(D-cw_h)/2-7}' width='5' height='7' fill='#334155'/><rect x='{ox+10}' y='{oy+(D+cw_h)/2}' width='5' height='7' fill='#334155'/>"
+                    cwt_svg = f"<rect x='{ox+12}' y='{oy+(D-cw_h)/2}' width='8' height='{cw_h}' fill='#64748b'/><rect x='{ox}' y='{oy+(D-cw_h)/2-10}' width='6' height='10' fill='#334155'/><rect x='{ox+6}' y='{oy+(D-cw_h)/2-7}' width='8' height='4' fill='#0284c7'/><rect x='{ox}' y='{oy+(D+cw_h)/2}' width='6' height='10' fill='#334155'/><rect x='{ox+6}' y='{oy+(D+cw_h)/2+3}' width='8' height='4' fill='#0284c7'/>"
                 d_front = f"<rect x='{cx+(cw_px-dop_px)/2}' y='{oy+D-8}' width='{dop_px}' height='12' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{cx+cw_px/2}' y1='{oy+D-8}' x2='{cx+cw_px/2}' y2='{oy+D+4}' stroke='#0f2942' stroke-width='1.5'/>"
                 d_extra = ""
                 if "180°" in doors_cfg:
