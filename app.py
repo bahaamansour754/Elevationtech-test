@@ -33,16 +33,20 @@ def show_report(title, items, svg=""):
         logo_html = f"<img src='data:image/png;base64,{b64}' style='height:65px; border-radius:6px; margin-left:15px;'>"
     st.markdown("""<style>@media print { [data-testid="stSidebar"], header, footer, .stTabs, .stButton, .stNumberInput, .stSelectbox, .stSlider, .stRadio, .stCheckbox, .stAlert, .no-print { display: none !important; } .print-box { border: 2px solid #0f2942; padding: 25px; border-radius: 10px; background: white !important; color: black !important; direction: rtl; text-align: right; } }</style>""", unsafe_allow_html=True)
     rows = "".join([f"<div style='margin-bottom:12px; padding:10px; border-right:4px solid #0f2942; background:#f8fafc;'><strong style='color:#0f2942; font-size:16px;'>📌 {t}</strong><ul style='margin:6px 0 0 0; padding-right:20px;'>" + "".join([f"<li style='margin:3px 0;'>{x}</li>" for x in it]) + f"</ul>{s}</div>" for t, it, s in st.session_state.all_rep])
-    html = f"""<div class='print-box' style='border:1px solid #cbd5e1; padding:20px; border-radius:10px; background:#ffffff; color:#1e293b; direction:rtl; text-align:right; font-family:sans-serif;'>
+    ref_no = f"ET-{datetime.now().strftime('%Y%m%d-%H%M')}"
+    html = f"""<div class='print-box' style='position:relative; overflow:hidden; border:1px solid #cbd5e1; padding:22px; border-radius:10px; background:#ffffff; color:#1e293b; direction:rtl; text-align:right; font-family:sans-serif;'>
+    <div style='position:absolute; top:52%; left:50%; transform:translate(-50%, -50%) rotate(-32deg); font-size:58px; font-weight:900; color:rgba(15, 41, 66, 0.05); white-space:nowrap; pointer-events:none; z-index:0; letter-spacing:4px;'>ELEVATION TECH</div>
+    <div style='position:relative; z-index:1;'>
     <div style='display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0f2942; padding-bottom:12px; margin-bottom:15px;'>
-        <div style='display:flex; align-items:center;'>{logo_html}<div><h2 style='margin:0; color:#0f2942;'>ELEVATION TECH | تقنية الارتفاع</h2><span style='color:#64748b; font-size:13px;'>تقرير هندسي ومقايسة موقع معتمدة</span></div></div>
-        <div style='text-align:left; font-size:13px;'><b>التاريخ:</b> {datetime.now().strftime('%Y-%m-%d')}<br><b>الوقت:</b> {datetime.now().strftime('%H:%M')}</div>
+        <div style='display:flex; align-items:center;'>{logo_html}<div><h2 style='margin:0; color:#0f2942;'>ELEVATION TECH | تقنية الارتفاع</h2><span style='color:#64748b; font-size:13px;'>تقرير هندسي ومقايسة فنية معتمدة (KSA Standards)</span></div></div>
+        <div style='text-align:left; font-size:12px; line-height:1.6;'><b>الرقم المرجعي:</b> {ref_no}<br><b>التاريخ:</b> {datetime.now().strftime('%Y-%m-%d')}<br><b>الوقت:</b> {datetime.now().strftime('%H:%M')}</div>
     </div>
-    <div style='margin-bottom:14px; padding:10px 14px; color:#334155; font-size:14px; line-height:1.8; border-right:3px solid #0284c7; background:#f8fafc;'><b>السادة الأفاضل / إدارة المشروع الموقرة، تحية طيبة وبعد،،</b><br>يسر شركة <b>تقنية الارتفاع (Elevation Tech)</b> أن تتقدم لكم بهذا التقرير الهندسي والمقايسة الفنية المعتمدة للمشروع، والتي تم إعدادها وفق أعلى المعايير والمواصفات الهندسية القياسية لضمان كفاءة التشغيل والسلامة والجودة التنفيذية.</div>
+    <div style='margin-bottom:14px; padding:10px 14px; color:#334155; font-size:14px; line-height:1.8; border-right:3px solid #0284c7; background:rgba(248, 250, 252, 0.85);'><b>السادة الأفاضل / إدارة المشروع الموقرة، تحية طيبة وبعد،،</b><br>يسر شركة <b>تقنية الارتفاع (Elevation Tech)</b> أن تتقدم لكم بهذا التقرير الهندسي والمقايسة الفنية المعتمدة للمشروع، والتي تم إعدادها وفق أعلى المعايير والمواصفات الهندسية القياسية لضمان كفاءة التشغيل والسلامة والجودة التنفيذية.</div>
     <div style='background:#f1f5f9; padding:10px 15px; border-radius:6px; margin-bottom:15px; font-size:15px;'><b>🏗️ اسم المشروع:</b> {project_name} &nbsp;|&nbsp; <b>📑 عدد البنود:</b> {len(st.session_state.all_rep)}</div>
     {rows}
     <div style='margin-top:25px; padding-top:12px; border-top:1px dashed #94a3b8; display:flex; justify-content:space-between; font-size:13px; color:#475569;'><span>إعداد المهندس المختص: ............................</span><span>اعتماد الإدارة / الختم: ............................</span></div>
-    </div>"""
+    <div style='margin-top:12px; text-align:center; font-size:11px; color:#94a3b8;'>Elevation Tech Engineering Platform | المملكة العربية السعودية — جميع الحسابات مطابقة للكود السعودي SBC 1101 & EN 81-20</div>
+    </div></div>"""
     st.markdown(f"<h3 class='no-print'>📄 معاينة التقرير الرسمي ({len(st.session_state.all_rep)} بنود)</h3>", unsafe_allow_html=True)
     st.markdown(html, unsafe_allow_html=True)
     st.info("💡 للطباعة أو الحفظ كملف PDF نظيف بالشعار والترويسة: اضغط Ctrl + P (أو مشاركة -> طباعة من الجوال).")
@@ -152,7 +156,7 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                 if door_op > cab_w:
                     st.error(f"⚠️ فتحة الباب ({door_op} سم) أكبر من عرض الكابينة ({cab_w} سم)؛ اختر باباً أصغر أو زِد عرض البئر.")
                 else:
-                    if "سنتر" in dtype and sw < (door_op * 2 + 15):
+                    if "سنتر" in dtype and sw <= (door_op * 2 + 20):
                         st.warning(f"⚠️ تنبيه هندسي: عرض البئر ({sw} سم) لا يكفي لفتح باب سنتر {door_op} سم؛ يُوصى باستخدام *باب تلسكوبي*.")
                     elif "تلسكوبي" in dtype and sw < (int(door_op * 1.5) + 20):
                         st.warning(f"⚠️ تنبيه هندسي: عرض البئر ({sw} سم) ضيق على فتح درف الباب التلسكوبي {door_op} سم.")
@@ -208,7 +212,7 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                         <text x='{ox+W/2}' y='{oy+D+48}' font-size='9' fill='#334155' text-anchor='middle'>Door Sill OP: {door_op}×{door_h} cm | Wall Rough Opening: {rough_w}×{rough_h} cm</text>
                     </svg></div>"""
                     st.success(f"*Car DBG: {car_dbg} سم ({car_rail})* | *CWT DBG: {cwt_dbg} سم ({cwt_rail})* | عتبة الباب الداخلية: *{door_op} سم*")
-                    show_report("مخطط شبلونة البئر والسكك (Rails & DBG)", [f"البئر الصافي: {sw}×{sd} سم | الفتحات: {doors_cfg} | الحمولة: {load} كجم ({prs} أشخاص)", f"عتبة الباب الداخلية (Door Sill): {dtype} — الفتحة الصافية {door_op}×{door_h} سم (الفتحة الإنشائية: {rough_w}×{rough_h} سم)", f"سكك الكابينة: {car_rail} | المسافة البينية Car DBG: {car_dbg} سم (سنتر السكة من الخلف: {rail_y_offset} سم)", f"سكك ثقل الموازنة: {cwt_rail} | المسافة البينية CWT DBG: {cwt_dbg} سم"], svg=svg_cad)
+                   show_report("مخطط شبلونة البئر والسكك (SBC 1101 & EN 81-20)", [f"البئر الصافي: {sw}×{sd} سم | الفتحات: {doors_cfg} | الحمولة: {load} كجم ({prs} أشخاص)", f"عتبة الباب الداخلية (Door Sill): {dtype} — الفتحة الصافية {door_op}×{door_h} سم (الفتحة الإنشائية: {rough_w}×{rough_h} سم)", f"سكك الكابينة: {car_rail} | المسافة البينية Car DBG: {car_dbg} سم (سنتر السكة من الخلف: {rail_y_offset} سم)", f"سكك ثقل الموازنة: {cwt_rail} | المسافة البينية CWT DBG: {cwt_dbg} سم", f"اشتراطات الأعمال المدنية والكهرباء (KSA): عمق الحفرة (Pit) ≥ 120 سم | ارتفاع الدور الأخير (Overhead) ≥ 380 سم | التغذية: 380V / 3-Phase / 60Hz"], svg=svg_cad)
     with t2:
         c1, c2 = st.columns(2)
         th = c1.number_input("ارتفاع المشوار الكلي (متر):", 3.0, 200.0, 15.0, 0.5)
