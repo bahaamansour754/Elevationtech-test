@@ -38,6 +38,7 @@ def show_report(title, items, svg=""):
         <div style='display:flex; align-items:center;'>{logo_html}<div><h2 style='margin:0; color:#0f2942;'>ELEVATION TECH | تقنية الارتفاع</h2><span style='color:#64748b; font-size:13px;'>تقرير هندسي ومقايسة موقع معتمدة</span></div></div>
         <div style='text-align:left; font-size:13px;'><b>التاريخ:</b> {datetime.now().strftime('%Y-%m-%d')}<br><b>الوقت:</b> {datetime.now().strftime('%H:%M')}</div>
     </div>
+    <div style='margin-bottom:14px; padding:10px 14px; color:#334155; font-size:14px; line-height:1.8; border-right:3px solid #0284c7; background:#f8fafc;'><b>السادة الأفاضل / إدارة المشروع الموقرة، تحية طيبة وبعد،،</b><br>يسر شركة <b>تقنية الارتفاع (Elevation Tech)</b> أن تتقدم لكم بهذا التقرير الهندسي والمقايسة الفنية المعتمدة للمشروع، والتي تم إعدادها وفق أعلى المعايير والمواصفات الهندسية القياسية لضمان كفاءة التشغيل والسلامة والجودة التنفيذية.</div>
     <div style='background:#f1f5f9; padding:10px 15px; border-radius:6px; margin-bottom:15px; font-size:15px;'><b>🏗️ اسم المشروع:</b> {project_name} &nbsp;|&nbsp; <b>📑 عدد البنود:</b> {len(st.session_state.all_rep)}</div>
     {rows}
     <div style='margin-top:25px; padding-top:12px; border-top:1px dashed #94a3b8; display:flex; justify-content:space-between; font-size:13px; color:#475569;'><span>إعداد المهندس المختص: ............................</span><span>اعتماد الإدارة / الختم: ............................</span></div>
@@ -159,7 +160,7 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                     car_rail = "T70-1/B" if load <= 630 else ("T89/B" if load <= 1000 else "T127/B")
                     cwt_rail = "T50/A" if load <= 1000 else "T70-1/B"
                     car_dbg = cab_w + 14 if "90°" not in doors_cfg else int(cab_w + 18)
-                    cwt_dbg = int((cab_w * 0.6) + 10) if cw == "خلفي (Rear)" else int((cab_d * 0.6) + 10)
+                    cwt_dbg = 103 if load <= 630 else 120
                     sc = min(220 / sw, 220 / sd)
                     W, D, cw_px, cd_px, dop_px = sw * sc, sd * sc, cab_w * sc, cab_d * sc, door_op * sc
                     ox, oy = 65, 45
