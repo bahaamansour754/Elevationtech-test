@@ -22,12 +22,29 @@ with st.sidebar:
     project_name = st.text_input("اسم المشروع الحالي:", value="مشروع موقع جديد")
     st.caption(f"📅 التاريخ: {datetime.now().strftime('%Y-%m-%d')}")
 
+import base64
+
 def show_report(title, items):
-    st.session_state.all_rep.append(f"📌 {title}:\n" + "\n".join([f"  • {i}" for i in items]))
-    header = f"📋 تقرير موقع شامل - Elevation Tech\n🏗️ المشروع: {project_name}\n📅 التاريخ: {datetime.now().strftime('%Y-%m-%d %H:%M')}\n" + "="*25 + "\n"
-    full_txt = header + ("\n" + "-"*25 + "\n").join(st.session_state.all_rep) + "\n" + "="*25
-    st.markdown(f"### 📤 التقرير المجمع للمشروع ({len(st.session_state.all_rep)} بنود)")
-    st.code(full_txt, language="text")
+    st.session_state.all_rep.append((title, items))
+    logo_html = ""
+    if os.path.exists("logo.png"):
+        with open("logo.png", "rb") as f:
+            b64 = base64.b64encode(f.read()).decode()
+        logo_html = f"<img src='data:image/png;base64,{b64}' style='height:65px; border-radius:6px; margin-left:15px;'>"
+    st.markdown("""<style>@media print { [data-testid="stSidebar"], header, footer, .stTabs, .stButton, .stNumberInput, .stSelectbox, .stSlider, .stRadio, .stCheckbox, .stAlert, .no-print { display: none !important; } .print-box { border: 2px solid #0f2942; padding: 25px; border-radius: 10px; background: white !important; color: black !important; direction: rtl; text-align: right; } }</style>""", unsafe_allow_html=True)
+    rows = "".join([f"<div style='margin-bottom:12px; padding:10px; border-right:4px solid #0f2942; background:#f8fafc;'><strong style='color:#0f2942; font-size:16px;'>📌 {t}</strong><ul style='margin:6px 0 0 0; padding-right:20px;'>" + "".join([f"<li style='margin:3px 0;'>{x}</li>" for x in it]) + "</ul></div>" for t, it in st.session_state.all_rep])
+    html = f"""<div class='print-box' style='border:1px solid #cbd5e1; padding:20px; border-radius:10px; background:#ffffff; color:#1e293b; direction:rtl; text-align:right; font-family:sans-serif;'>
+    <div style='display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0f2942; padding-bottom:12px; margin-bottom:15px;'>
+        <div style='display:flex; align-items:center;'>{logo_html}<div><h2 style='margin:0; color:#0f2942;'>ELEVATION TECH | تقنية الارتفاع</h2><span style='color:#64748b; font-size:13px;'>تقرير هندسي ومقايسة موقع معتمدة</span></div></div>
+        <div style='text-align:left; font-size:13px;'><b>التاريخ:</b> {datetime.now().strftime('%Y-%m-%d')}<br><b>الوقت:</b> {datetime.now().strftime('%H:%M')}</div>
+    </div>
+    <div style='background:#f1f5f9; padding:10px 15px; border-radius:6px; margin-bottom:15px; font-size:15px;'><b>🏗️ اسم المشروع:</b> {project_name} &nbsp;|&nbsp; <b>📑 عدد البنود:</b> {len(st.session_state.all_rep)}</div>
+    {rows}
+    <div style='margin-top:25px; padding-top:12px; border-top:1px dashed #94a3b8; display:flex; justify-content:space-between; font-size:13px; color:#475569;'><span>إعداد المهندس المختص: ............................</span><span>اعتماد الإدارة / الختم: ............................</span></div>
+    </div>"""
+    st.markdown(f"<h3 class='no-print'>📄 معاينة التقرير الرسمي ({len(st.session_state.all_rep)} بنود)</h3>", unsafe_allow_html=True)
+    st.markdown(html, unsafe_allow_html=True)
+    st.info("💡 للطباعة أو الحفظ كملف PDF نظيف بالشعار والترويسة: اضغط Ctrl + P (أو مشاركة -> طباعة من الجوال).")
 
 if section == "🏠 الرئيسية":
     st.title("🏢 أهلاً بك في منصة Elevation Tech الهندسية")
