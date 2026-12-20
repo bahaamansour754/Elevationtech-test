@@ -119,7 +119,7 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
        c4, c5 = st.columns(2)
        cw = c4.radio("موقع ثقل الموازنة:", ["خلفي (Rear)", "جانبي (Side)"], horizontal=True)
        doors_cfg = c5.selectbox("عدد واتجاه الفتحات:", ["فتحة واحدة (أمامية)", "فتحتان متقابلتان (180°)", "فتحتان متجاورتان (90° - يمين)", "فتحتان متجاورتان (90° - يسار)"])
-        if st.button("احسب أبعاد الكابينة وارسم المخطط", key="b_shaft"):
+       if st.button("احسب أبعاد الكابينة وارسم المخطط", key="b_shaft"):
             if "90°" in doors_cfg:
                 cw = "خلفي (Rear)"
                 cab_w, cab_d = sw - 45, sd - 45
