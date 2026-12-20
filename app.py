@@ -206,7 +206,13 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                         <text x='{ox+W/2}' y='{oy-24}' font-size='10' font-weight='bold' fill='#dc2626' text-anchor='middle'>Shaft W: {sw} cm</text>
                         <line x1='{ox+W+22}' y1='{oy}' x2='{ox+W+22}' y2='{oy+D}' stroke='#dc2626' stroke-width='1'/>
                         <text x='{ox+W+26}' y='{oy+D/2}' font-size='10' font-weight='bold' fill='#dc2626' transform='rotate(90, {ox+W+26}, {oy+D/2})' text-anchor='middle'>Shaft D: {sd} cm</text>
-    with t2:
+                        <line x1='{ox-18}' y1='{oy}' x2='{ox-18}' y2='{cy+cd_px/2}' stroke='#059669' stroke-width='1'/>
+                        <text x='{ox-22}' y='{oy+(cy+cd_px/2-oy)/2}' font-size='9' font-weight='bold' fill='#059669' transform='rotate(-90, {ox-22}, {oy+(cy+cd_px/2-oy)/2})' text-anchor='middle'>Rail Center: {rail_y_offset} cm</text>
+                        <text x='{ox+W/2}' y='{oy+D+36}' font-size='10' font-weight='bold' fill='#0284c7' text-anchor='middle'>Car DBG: {car_dbg} cm ({car_rail}) | CWT DBG: {cwt_dbg} cm ({cwt_rail})</text>
+                        <text x='{ox+W/2}' y='{oy+D+50}' font-size='9' fill='#334155' text-anchor='middle'>Wall Rough Opening: {rough_w} × {rough_h} cm | Running Clearance: 3.5 cm</text>
+                    </svg></div>"""
+                    st.success(f"الحمولة: *{load} كجم ({prs} أشخاص)* | الكابينة: *{cab_w}×{cab_d} سم* | فتحة الباب: *{door_op}×{door_h} سم* | *Car DBG: {car_dbg} سم*")
+                    show_report("مخطط ومقايسة تنفيذية لبئر المصعد (EN 81-20)", [f"البئر الصافي: {sw}×{sd} سم | نظام الفتحات: {doors_cfg}", f"الحمولة المعتمدة: {load} كجم ({prs} أشخاص) | الكابينة الصافية: {cab_w}×{cab_d} سم ({(cab_w*cab_d)/10000:.2f} م²)", f"الباب: {dtype} — الفتحة الصافية: {door_op}×{door_h} سم (الفتحة المعمارية المطلوبة بالجدار: {rough_w}×{rough_h} سم)", f"سكك الكابينة: {car_rail} (Car DBG: {car_dbg} سم | سنتر السكة من الجدار الخلفي: {rail_y_offset} سم)", f"سكك الثقل: {cwt_rail} (CWT DBG: {cwt_dbg} سم) | خلوص التشغيل عند العتب: 3.5 سم"], svg=svg_cad)
         c1, c2 = st.columns(2)
         th = c1.number_input("ارتفاع المشوار الكلي (متر):", 3.0, 200.0, 15.0, 0.5)
         op = c1.number_input("مجموع Overhead + Pit (متر):", 3.0, 20.0, 5.5, 0.5)
