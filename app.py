@@ -164,55 +164,57 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                     cwt_rail = "T50/A" if load <= 1000 else "T70-1/B"
                     car_dbg = cab_w + 14 if "90°" not in doors_cfg else int(cab_w + 18)
                     cwt_dbg = 103 if load <= 630 else 120
-                    sc = min(220 / sw, 220 / sd)
+                    sc = min(230 / sw, 230 / sd)
                     W, D, cw_px, cd_px, dop_px = sw * sc, sd * sc, cab_w * sc, cab_d * sc, door_op * sc
-                    ox, oy = 65, 45
+                    ox, oy, wt = 75, 55, 14
                     sill_gap = 14 if "أوتوماتيك" in dtype else 8
                     cx = ox + (W - cw_px) / 2
                     cy = oy + D - sill_gap - cd_px if "180°" not in doors_cfg else oy + (D - cd_px) / 2
                     ry = cy + cd_px / 2
                     rail_y_offset = int((ry - oy) / sc)
-                    if "يمين" in doors_cfg:
-                        rails_svg = f"<rect x='{ox}' y='{ry-8}' width='7' height='16' fill='#334155'/><rect x='{ox+7}' y='{ry-2}' width='{max(8, cx-ox-7)}' height='4' fill='#0284c7'/><rect x='{cx+cw_px/2-8}' y='{oy}' width='16' height='7' fill='#334155'/><rect x='{cx+cw_px/2-2}' y='{oy+7}' width='4' height='{max(8, cy-oy-7)}' fill='#0284c7'/>"
-                    elif "يسار" in doors_cfg:
-                        rails_svg = f"<rect x='{ox+W-7}' y='{ry-8}' width='7' height='16' fill='#334155'/><rect x='{cx+cw_px}' y='{ry-2}' width='{max(8, ox+W-cx-cw_px-7)}' height='4' fill='#0284c7'/><rect x='{cx+cw_px/2-8}' y='{oy}' width='16' height='7' fill='#334155'/><rect x='{cx+cw_px/2-2}' y='{oy+7}' width='4' height='{max(8, cy-oy-7)}' fill='#0284c7'/>"
-                    else:
-                        b_len = max(8, cx - ox - 7)
-                        rails_svg = f"<rect x='{ox}' y='{ry-8}' width='7' height='16' fill='#334155'/><rect x='{ox+7}' y='{ry-2}' width='{b_len}' height='4' fill='#0284c7'/><rect x='{ox+W-7}' y='{ry-8}' width='7' height='16' fill='#334155'/><rect x='{cx+cw_px}' y='{ry-2}' width='{b_len}' height='4' fill='#0284c7'/>"
-                    dbg_line = f"<line x1='{cx}' y1='{ry}' x2='{cx+cw_px}' y2='{ry}' stroke='#0284c7' stroke-width='1.5' stroke-dasharray='4,2'/><text x='{ox+W/2}' y='{ry-6}' font-size='10' font-weight='bold' fill='#0284c7' text-anchor='middle'>Car DBG: {car_dbg} cm ({car_rail})</text>"
-                    if cw == "خلفي (Rear)":
-                        cw_w = cw_px * 0.6
-                        cwt_svg = f"<rect x='{ox+(W-cw_w)/2}' y='{oy+12}' width='{cw_w}' height='8' fill='#64748b'/><rect x='{ox+(W-cw_w)/2-10}' y='{oy}' width='10' height='6' fill='#334155'/><rect x='{ox+(W-cw_w)/2-7}' y='{oy+6}' width='4' height='8' fill='#0284c7'/><rect x='{ox+(W+cw_w)/2}' y='{oy}' width='10' height='6' fill='#334155'/><rect x='{ox+(W+cw_w)/2+3}' y='{oy+6}' width='4' height='8' fill='#0284c7'/><text x='{ox+W/2}' y='{oy+31}' font-size='9' font-weight='bold' fill='#475569' text-anchor='middle'>CWT DBG: {cwt_dbg} cm ({cwt_rail})</text>"
-                    else:
-                        cw_h = cd_px * 0.6
-                        cwt_svg = f"<rect x='{ox+12}' y='{oy+(D-cw_h)/2}' width='8' height='{cw_h}' fill='#64748b'/><rect x='{ox}' y='{oy+(D-cw_h)/2-10}' width='6' height='10' fill='#334155'/><rect x='{ox+6}' y='{oy+(D-cw_h)/2-7}' width='8' height='4' fill='#0284c7'/><rect x='{ox}' y='{oy+(D+cw_h)/2}' width='6' height='10' fill='#334155'/><rect x='{ox+6}' y='{oy+(D+cw_h)/2+3}' width='8' height='4' fill='#0284c7'/><text x='{ox+34}' y='{oy+D/2}' font-size='8' font-weight='bold' fill='#475569' transform='rotate(-90, {ox+34}, {oy+D/2})' text-anchor='middle'>CWT DBG: {cwt_dbg} cm</text>"
                     sx_front = ox + (W - dop_px) / 2
-                    d_front = f"<rect x='{sx_front}' y='{oy+D-10}' width='{dop_px}' height='10' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.5'/><line x1='{ox+W/2}' y1='{oy+D-10}' x2='{ox+W/2}' y2='{oy+D}' stroke='#dc2626' stroke-width='1.5'/><text x='{ox+W/2}' y='{oy+D-13}' font-size='8' font-weight='bold' fill='#0f2942' text-anchor='middle'>Sill OP: {door_op} cm</text>"
+                    defs_cad = f"""<defs>
+                        <pattern id='concHatch' width='8' height='8' patternTransform='rotate(45 0 0)' patternUnits='userSpaceOnUse'><line x1='0' y1='0' x2='0' y2='8' stroke='#64748b' stroke-width='1.2'/></pattern>
+                        <marker id='arr' viewBox='0 0 10 10' refX='5' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M 0 1.5 L 10 5 L 0 8.5 z' fill='#dc2626'/></marker>
+                        <marker id='arrB' viewBox='0 0 10 10' refX='5' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M 0 1.5 L 10 5 L 0 8.5 z' fill='#0284c7'/></marker>
+                        <marker id='arrG' viewBox='0 0 10 10' refX='5' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M 0 1.5 L 10 5 L 0 8.5 z' fill='#059669'/></marker>
+                    </defs>"""
+                    walls_svg = f"<rect x='{ox-wt}' y='{oy-wt}' width='{W+wt*2}' height='{D+wt*2}' fill='#f1f5f9'/><rect x='{ox-wt}' y='{oy-wt}' width='{W+wt*2}' height='{D+wt*2}' fill='url(#concHatch)' stroke='#1e293b' stroke-width='2'/><rect x='{ox}' y='{oy}' width='{W}' height='{D}' fill='#ffffff' stroke='#0f2942' stroke-width='2'/>"
+                    cl_svg = f"<line x1='{ox+W/2}' y1='{oy-wt-12}' x2='{ox+W/2}' y2='{oy+D+wt+14}' stroke='#ef4444' stroke-width='0.9' stroke-dasharray='10,3,2,3'/><text x='{ox+W/2+4}' y='{oy-wt-4}' font-size='9' font-weight='bold' fill='#ef4444'>CL</text><line x1='{ox-wt-10}' y1='{ry}' x2='{ox+W+wt+10}' y2='{ry}' stroke='#94a3b8' stroke-width='0.8' stroke-dasharray='8,3,2,3'/>"
+                    if "يمين" in doors_cfg:
+                        b_l = max(6, cx - ox - 10)
+                        rails_svg = f"<rect x='{ox}' y='{ry-11}' width='4' height='22' fill='#1e293b'/><rect x='{ox+4}' y='{ry-2}' width='{b_l}' height='4' fill='#475569'/><rect x='{ox+4+b_l}' y='{ry-7}' width='3' height='14' fill='#0284c7'/><rect x='{ox+7+b_l}' y='{ry-2}' width='6' height='4' fill='#0284c7'/><rect x='{cx+cw_px/2-11}' y='{oy}' width='22' height='4' fill='#1e293b'/><rect x='{cx+cw_px/2-2}' y='{oy+4}' width='4' height='{max(6, cy-oy-10)}' fill='#475569'/><rect x='{cx+cw_px/2-7}' y='{oy+4+max(6, cy-oy-10)}' width='14' height='3' fill='#0284c7'/>"
+                    elif "يسار" in doors_cfg:
+                        b_r = max(6, ox + W - cx - cw_px - 10)
+                        rails_svg = f"<rect x='{ox+W-4}' y='{ry-11}' width='4' height='22' fill='#1e293b'/><rect x='{ox+W-4-b_r}' y='{ry-2}' width='{b_r}' height='4' fill='#475569'/><rect x='{ox+W-7-b_r}' y='{ry-7}' width='3' height='14' fill='#0284c7'/><rect x='{ox+W-13-b_r}' y='{ry-2}' width='6' height='4' fill='#0284c7'/><rect x='{cx+cw_px/2-11}' y='{oy}' width='22' height='4' fill='#1e293b'/><rect x='{cx+cw_px/2-2}' y='{oy+4}' width='4' height='{max(6, cy-oy-10)}' fill='#475569'/><rect x='{cx+cw_px/2-7}' y='{oy+4+max(6, cy-oy-10)}' width='14' height='3' fill='#0284c7'/>"
+                    else:
+                        b_len = max(6, cx - ox - 10)
+                        rails_svg = f"<rect x='{ox}' y='{ry-11}' width='4' height='22' fill='#1e293b'/><rect x='{ox+4}' y='{ry-2}' width='{b_len}' height='4' fill='#475569'/><rect x='{ox+4+b_len}' y='{ry-7}' width='3' height='14' fill='#0284c7'/><rect x='{ox+7+b_len}' y='{ry-2}' width='6' height='4' fill='#0284c7'/><rect x='{ox+W-4}' y='{ry-11}' width='4' height='22' fill='#1e293b'/><rect x='{ox+W-4-b_len}' y='{ry-2}' width='{b_len}' height='4' fill='#475569'/><rect x='{ox+W-7-b_len}' y='{ry-7}' width='3' height='14' fill='#0284c7'/><rect x='{ox+W-13-b_len}' y='{ry-2}' width='6' height='4' fill='#0284c7'/>"
+                    dbg_line = f"<line x1='{cx+3}' y1='{ry}' x2='{cx+cw_px-3}' y2='{ry}' stroke='#0284c7' stroke-width='1.3' marker-start='url(#arrB)' marker-end='url(#arrB)'/><rect x='{ox+W/2-62}' y='{ry-17}' width='124' height='13' rx='2' fill='#ffffff' opacity='0.9'/><text x='{ox+W/2}' y='{ry-7}' font-size='9.5' font-weight='bold' fill='#0284c7' text-anchor='middle'>Car DBG: {car_dbg} cm ({car_rail})</text>"
+                    if cw == "خلفي (Rear)":
+                        cw_w = cw_px * 0.58
+                        cwt_x = ox + (W - cw_w) / 2
+                        cwt_svg = f"<rect x='{cwt_x}' y='{oy+12}' width='{cw_w}' height='10' fill='#475569' stroke='#0f2942' stroke-width='1.2'/><line x1='{cwt_x+cw_w*0.25}' y1='{oy+12}' x2='{cwt_x+cw_w*0.25}' y2='{oy+22}' stroke='#cbd5e1' stroke-width='1'/><line x1='{cwt_x+cw_w*0.5}' y1='{oy+12}' x2='{cwt_x+cw_w*0.5}' y2='{oy+22}' stroke='#cbd5e1' stroke-width='1'/><line x1='{cwt_x+cw_w*0.75}' y1='{oy+12}' x2='{cwt_x+cw_w*0.75}' y2='{oy+22}' stroke='#cbd5e1' stroke-width='1'/><rect x='{cwt_x-12}' y='{oy}' width='12' height='4' fill='#1e293b'/><rect x='{cwt_x-7}' y='{oy+4}' width='3' height='8' fill='#475569'/><rect x='{cwt_x-10}' y='{oy+12}' width='9' height='2.5' fill='#0284c7'/><rect x='{cwt_x+cw_w}' y='{oy}' width='12' height='4' fill='#1e293b'/><rect x='{cwt_x+cw_w+4}' y='{oy+4}' width='3' height='8' fill='#475569'/><rect x='{cwt_x+cw_w+1}' y='{oy+12}' width='9' height='2.5' fill='#0284c7'/><text x='{ox+W/2}' y='{oy+34}' font-size='9' font-weight='bold' fill='#334155' text-anchor='middle'>CWT DBG: {cwt_dbg} cm ({cwt_rail})</text>"
+                    else:
+                        cw_h = cd_px * 0.58
+                        cwt_y = oy + (D - cw_h) / 2
+                        cwt_svg = f"<rect x='{ox+12}' y='{cwt_y}' width='10' height='{cw_h}' fill='#475569' stroke='#0f2942' stroke-width='1.2'/><rect x='{ox}' y='{cwt_y-12}' width='4' height='12' fill='#1e293b'/><rect x='{ox+4}' y='{cwt_y-7}' width='8' height='3' fill='#475569'/><rect x='{ox+12}' y='{cwt_y-10}' width='2.5' height='9' fill='#0284c7'/><rect x='{ox}' y='{cwt_y+cw_h}' width='4' height='12' fill='#1e293b'/><rect x='{ox+4}' y='{cwt_y+cw_h+4}' width='8' height='3' fill='#475569'/><rect x='{ox+12}' y='{cwt_y+cw_h+1}' width='2.5' height='9' fill='#0284c7'/><text x='{ox+34}' y='{oy+D/2}' font-size='8.5' font-weight='bold' fill='#334155' transform='rotate(-90, {ox+34}, {oy+D/2})' text-anchor='middle'>CWT DBG: {cwt_dbg} cm</text>"
+                    d_front = f"<rect x='{sx_front}' y='{oy+D-1}' width='{dop_px}' height='{wt+2}' fill='#ffffff'/><line x1='{sx_front}' y1='{oy+D-1}' x2='{sx_front}' y2='{oy+D+wt+1}' stroke='#0f2942' stroke-width='2'/><line x1='{sx_front+dop_px}' y1='{oy+D-1}' x2='{sx_front+dop_px}' y2='{oy+D+wt+1}' stroke='#0f2942' stroke-width='2'/><rect x='{sx_front}' y='{oy+D-9}' width='{dop_px}' height='8' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.3'/><text x='{ox+W/2}' y='{oy+D-13}' font-size='8.5' font-weight='bold' fill='#0f2942' text-anchor='middle'>Landing Sill OP: {door_op} cm</text>"
                     d_extra = ""
                     if "180°" in doors_cfg:
-                        d_extra = f"<rect x='{sx_front}' y='{oy}' width='{dop_px}' height='10' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.5'/><line x1='{ox+W/2}' y1='{oy}' x2='{ox+W/2}' y2='{oy+10}' stroke='#dc2626' stroke-width='1.5'/>"
+                        d_extra = f"<rect x='{sx_front}' y='{oy-wt-1}' width='{dop_px}' height='{wt+2}' fill='#ffffff'/><line x1='{sx_front}' y1='{oy-wt-1}' x2='{sx_front}' y2='{oy+1}' stroke='#0f2942' stroke-width='2'/><line x1='{sx_front+dop_px}' y1='{oy-wt-1}' x2='{sx_front+dop_px}' y2='{oy+1}' stroke='#0f2942' stroke-width='2'/><rect x='{sx_front}' y='{oy+1}' width='{dop_px}' height='8' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.3'/>"
                     elif "يمين" in doors_cfg:
-                        d_extra = f"<rect x='{ox+W-10}' y='{cy+(cd_px-dop_px)/2}' width='10' height='{dop_px}' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.5'/><line x1='{ox+W-10}' y1='{cy+cd_px/2}' x2='{ox+W}' y2='{cy+cd_px/2}' stroke='#dc2626' stroke-width='1.5'/>"
+                        sy_side = cy + (cd_px - dop_px) / 2
+                        d_extra = f"<rect x='{ox+W-1}' y='{sy_side}' width='{wt+2}' height='{dop_px}' fill='#ffffff'/><line x1='{ox+W-1}' y1='{sy_side}' x2='{ox+W+wt+1}' y2='{sy_side}' stroke='#0f2942' stroke-width='2'/><line x1='{ox+W-1}' y1='{sy_side+dop_px}' x2='{ox+W+wt+1}' y2='{sy_side+dop_px}' stroke='#0f2942' stroke-width='2'/><rect x='{ox+W-9}' y='{sy_side}' width='8' height='{dop_px}' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.3'/>"
                     elif "يسار" in doors_cfg:
-                        d_extra = f"<rect x='{ox}' y='{cy+(cd_px-dop_px)/2}' width='10' height='{dop_px}' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.5'/><line x1='{ox}' y1='{cy+cd_px/2}' x2='{ox+10}' y2='{cy+cd_px/2}' stroke='#dc2626' stroke-width='1.5'/>"
-                    svg_cad = f"""<div style='margin-top:12px; text-align:center; background:#fff; padding:10px; border:1px solid #cbd5e1; border-radius:8px; direction:ltr;'>
-                    <div style='font-size:12px; font-weight:bold; color:#0f2942; margin-bottom:5px;'>مخطط شبلونة البئر والسكك والأعتاب (Rails & DBG Layout - cm)</div>
-                    <svg width='{W+135}' height='{D+115}' xmlns='http://w3.org' style='font-family:sans-serif;'>
-                        <rect x='{ox-8}' y='{oy-8}' width='{W+16}' height='{D+16}' fill='#e2e8f0' stroke='#334155' stroke-width='2'/>
-                        <rect x='{ox}' y='{oy}' width='{W}' height='{D}' fill='#ffffff' stroke='#0f2942' stroke-width='2'/>
-                        {rails_svg}{dbg_line}{cwt_svg}{d_front}{d_extra}
-                        <line x1='{ox}' y1='{oy-20}' x2='{ox+W}' y2='{oy-20}' stroke='#dc2626' stroke-width='1'/>
-                        <text x='{ox+W/2}' y='{oy-24}' font-size='10' font-weight='bold' fill='#dc2626' text-anchor='middle'>Shaft W: {sw} cm</text>
-                        <line x1='{ox+W+22}' y1='{oy}' x2='{ox+W+22}' y2='{oy+D}' stroke='#dc2626' stroke-width='1'/>
-                        <text x='{ox+W+26}' y='{oy+D/2}' font-size='10' font-weight='bold' fill='#dc2626' transform='rotate(90, {ox+W+26}, {oy+D/2})' text-anchor='middle'>Shaft D: {sd} cm</text>
-                        <line x1='{ox-18}' y1='{oy}' x2='{ox-18}' y2='{ry}' stroke='#059669' stroke-width='1'/>
-                        <text x='{ox-22}' y='{oy+(ry-oy)/2}' font-size='9' font-weight='bold' fill='#059669' transform='rotate(-90, {ox-22}, {oy+(ry-oy)/2})' text-anchor='middle'>Rail Center: {rail_y_offset} cm</text>
-                        <text x='{ox+W/2}' y='{oy+D+34}' font-size='10' font-weight='bold' fill='#0f2942' text-anchor='middle'>Car DBG: {car_dbg} cm ({car_rail}) | CWT DBG: {cwt_dbg} cm ({cwt_rail})</text>
-                        <text x='{ox+W/2}' y='{oy+D+48}' font-size='9' fill='#334155' text-anchor='middle'>Door Sill OP: {door_op}×{door_h} cm | Wall Rough Opening: {rough_w}×{rough_h} cm</text>
-                    </svg></div>"""
-                    st.success(f"*Car DBG: {car_dbg} سم ({car_rail})* | *CWT DBG: {cwt_dbg} سم ({cwt_rail})* | عتبة الباب الداخلية: *{door_op} سم*")
-                    show_report("مخطط شبلونة البئر والسكك (SBC 1101 & EN 81-20)", [f"البئر الصافي: {sw}×{sd} سم | الفتحات: {doors_cfg} | الحمولة: {load} كجم ({prs} أشخاص)", f"عتبة الباب الداخلية (Door Sill): {dtype} — الفتحة الصافية {door_op}×{door_h} سم (الفتحة الإنشائية: {rough_w}×{rough_h} سم)", f"سكك الكابينة: {car_rail} | المسافة البينية Car DBG: {car_dbg} سم (سنتر السكة من الخلف: {rail_y_offset} سم)", f"سكك ثقل الموازنة: {cwt_rail} | المسافة البينية CWT DBG: {cwt_dbg} سم", f"اشتراطات الأعمال المدنية والكهرباء (KSA): عمق الحفرة (Pit) ≥ 120 سم | ارتفاع الدور الأخير (Overhead) ≥ 380 سم | التغذية: 380V / 3-Phase / 60Hz"], svg=svg_cad)
-    with t2:
+                        sy_side = cy + (cd_px - dop_px) / 2
+                        d_extra = f"<rect x='{ox-wt-1}' y='{sy_side}' width='{wt+2}' height='{dop_px}' fill='#ffffff'/><line x1='{ox-wt-1}' y1='{sy_side}' x2='{ox+1}' y2='{sy_side}' stroke='#0f2942' stroke-width='2'/><line x1='{ox-wt-1}' y1='{sy_side+dop_px}' x2='{ox+1}' y2='{sy_side+dop_px}' stroke='#0f2942' stroke-width='2'/><rect x='{ox+1}' y='{sy_side}' width='8' height='{dop_px}' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.3'/>"
+                    dims_svg = f"""
+                        <line x1='{ox}' y1='{oy-wt-22}' x2='{ox}' y2='{oy-2}' stroke='#dc2626' stroke-width='0.8'/><line x1='{ox+W}' y1='{oy-wt-22}' x2='{ox+W}' y2='{oy-2}' stroke='#dc2626' stroke-width='0.8'/>
+                        <line x1='{ox+3}' y1='{oy-wt-16}' x2='{ox+W-3}' y2='{oy-wt-16}' stroke='#dc2626' stroke-width='1.2' marker-start='url(#arr)' marker-end='url(#arr)'/>
+                        <text x='{ox+W/2}' y='{oy-wt-20}' font-size='10' font-weight='bold' fill='#dc2626' text-anchor='middle'>Clear Shaft W: {sw} cm</text>
+                        <line x1='{ox+W+2}' y1='{oy}' x2='{ox+W+wt+24}' y2='{oy}' stroke='#dc2626' stroke-width='0.8'/><line x1='{ox+W+2}' y1='{oy+D}' x2='{ox+W+wt+24}' y2='{oy+D}' stroke='#dc2626' stroke-width='0.8'/>
+                        <line x1='{ox+W+wt+18}' y1='{oy+3}' x2='{ox+W+wt+18}' y2='{oy+D-3}' stroke='#dc2626' stroke-width='1.2' marker-start='url(#arr)' marker-end='url(#arr)'/>
         c1, c2 = st.columns(2)
         th = c1.number_input("ارتفاع المشوار الكلي (متر):", 3.0, 200.0, 15.0, 0.5)
         op = c1.number_input("مجموع Overhead + Pit (متر):", 3.0, 20.0, 5.5, 0.5)
