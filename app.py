@@ -24,16 +24,15 @@ with st.sidebar:
 
 import base64
 
-def show_report(title, items):
-    st.session_state.all_rep.append((title, items))
+def show_report(title, items, svg="")
+    st.session_state.all_rep.append((title, items, svg))
     logo_html = ""
     if os.path.exists("logo.png"):
         with open("logo.png", "rb") as f:
             b64 = base64.b64encode(f.read()).decode()
         logo_html = f"<img src='data:image/png;base64,{b64}' style='height:65px; border-radius:6px; margin-left:15px;'>"
     st.markdown("""<style>@media print { [data-testid="stSidebar"], header, footer, .stTabs, .stButton, .stNumberInput, .stSelectbox, .stSlider, .stRadio, .stCheckbox, .stAlert, .no-print { display: none !important; } .print-box { border: 2px solid #0f2942; padding: 25px; border-radius: 10px; background: white !important; color: black !important; direction: rtl; text-align: right; } }</style>""", unsafe_allow_html=True)
-    rows = "".join([f"<div style='margin-bottom:12px; padding:10px; border-right:4px solid #0f2942; background:#f8fafc;'><strong style='color:#0f2942; font-size:16px;'>📌 {t}</strong><ul style='margin:6px 0 0 0; padding-right:20px;'>" + "".join([f"<li style='margin:3px 0;'>{x}</li>" for x in it]) + "</ul></div>" for t, it in st.session_state.all_rep])
-    html = f"""<div class='print-box' style='border:1px solid #cbd5e1; padding:20px; border-radius:10px; background:#ffffff; color:#1e293b; direction:rtl; text-align:right; font-family:sans-serif;'>
+    rows = "".join([f"<div style='margin-bottom:12px; padding:10px; border-right:4px solid #0f2942; background:#f8fafc;'><strong style='color:#0f2942; font-size:16px;'>📌 {t}</strong><ul style='margin:6px 0 0 0; padding-right:20px;'>" + "".join([f"<li style='margin:3px 0;'>{x}</li>" for x in it]) + f"</ul>{s}</div>" for t, it, s in st.session_state.all_rep])
     <div style='display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0f2942; padding-bottom:12px; margin-bottom:15px;'>
         <div style='display:flex; align-items:center;'>{logo_html}<div><h2 style='margin:0; color:#0f2942;'>ELEVATION TECH | تقنية الارتفاع</h2><span style='color:#64748b; font-size:13px;'>تقرير هندسي ومقايسة موقع معتمدة</span></div></div>
         <div style='text-align:left; font-size:13px;'><b>التاريخ:</b> {datetime.now().strftime('%Y-%m-%d')}<br><b>الوقت:</b> {datetime.now().strftime('%H:%M')}</div>
@@ -112,21 +111,58 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
     st.title("🛗 أدوات مهندس المصاعد الميدانية")
     t1, t2, t3, t4 = st.tabs(["📐 أبعاد البئر", "🪢 حبال الجر", "⚡ الكهرباء", "✅ فحص الاستلام"])
     with t1:
-        c1, c2, c3 = st.columns(3)
+       c1, c2, c3 = st.columns(3)
         sw = c1.number_input("عرض البئر الصافي (سم):", 100, 400, 180, 5)
         sd = c2.number_input("عمق البئر الصافي (سم):", 100, 400, 180, 5)
         dtype = c3.selectbox("نوع الباب:", ["أوتوماتيك سنتر", "أوتوماتيك تلسكوبي", "نصف أوتوماتيك"])
-        cw = st.radio("موقع ثقل الموازنة:", ["خلفي (Rear)", "جانبي (Side)"], horizontal=True)
-        if st.button("احسب أبعاد الكابينة", key="b_shaft"):
-            cab_w, cab_d = (sw - 45, sd - 55) if cw == "خلفي (Rear)" else (sw - 60, sd - 40)
+        c4, c5 = st.columns(2)
+        cw = c4.radio("موقع ثقل الموازنة:", ["خلفي (Rear)", "جانبي (Side)"], horizontal=True)
+        doors_cfg = c5.selectbox("عدد واتجاه الفتحات:", ["فتحة واحدة (أمامية)", "فتحتان متقابلتان (180°)", "فتحتان متجاورتان (90° - يمين)", "فتحتان متجاورتان (90° - يسار)"])
+        if st.button("احسب أبعاد الكابينة وارسم المخطط", key="b_shaft"):
+            if "90°" in doors_cfg:
+                cw = "خلفي (Rear)"
+                cab_w, cab_d = sw - 45, sd - 45
+            elif "180°" in doors_cfg:
+                cw = "جانبي (Side)"
+                cab_w, cab_d = sw - 60, sd - 40
+            else:
+                cab_w, cab_d = (sw - 45, sd - 55) if cw == "خلفي (Rear)" else (sw - 60, sd - 40)
             if cab_w < 75 or cab_d < 85:
-                st.error("⚠️ أبعاد البئر ضيقة جداً.")
+                st.error("⚠️ أبعاد البئر ضيقة جداً على المقاسات القياسية.")
             else:
                 area = (cab_w / 100) * (cab_d / 100)
                 load = max(320, math.floor((area * 380) / 75) * 75)
                 prs = math.floor(load / 75)
-                st.success(f"مقاس الكابينة الصافي: *{cab_w} × {cab_d} سم* | الحمولة: *{load} كجم ({prs} أشخاص)*")
-                show_report("أبعاد بئر المصعد", [f"البئر: {sw}×{sd} سم", f"الكابينة: {cab_w}×{cab_d} سم", f"الحمولة: {load} كجم ({prs} أشخاص)"])
+                door_op = 80 if cab_w >= 110 else 70
+                sc = min(220 / sw, 220 / sd)
+                W, D, cw_px, cd_px, dop_px = sw * sc, sd * sc, cab_w * sc, cab_d * sc, door_op * sc
+                ox, oy = 60, 45
+                cx, cy = ox + (W - cw_px) / 2, oy + (D - cd_px) / 2
+                cwt_svg = f"<rect x='{ox + (W - cw_px*0.6)/2}' y='{oy + 6}' width='{cw_px*0.6}' height='10' fill='#64748b'/><text x='{ox+W/2}' y='{oy+14}' font-size='8' fill='white' text-anchor='middle'>CWT</text>" if cw == "خلفي (Rear)" else f"<rect x='{ox + 6}' y='{oy + (D - cd_px*0.6)/2}' width='10' height='{cd_px*0.6}' fill='#64748b'/>"
+                d_front = f"<rect x='{cx + (cw_px - dop_px)/2}' y='{oy + D - 8}' width='{dop_px}' height='12' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{cx + cw_px/2}' y1='{oy + D - 8}' x2='{cx + cw_px/2}' y2='{oy + D + 4}' stroke='#0f2942' stroke-width='1.5'/>"
+                d_extra = ""
+                if "180°" in doors_cfg:
+                    d_extra = f"<rect x='{cx + (cw_px - dop_px)/2}' y='{oy - 4}' width='{dop_px}' height='12' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{cx + cw_px/2}' y1='{oy - 4}' x2='{cx + cw_px/2}' y2='{oy + 8}' stroke='#0f2942' stroke-width='1.5'/>"
+                elif "يمين" in doors_cfg:
+                    d_extra = f"<rect x='{ox + W - 8}' y='{cy + (cd_px - dop_px)/2}' width='12' height='{dop_px}' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{ox + W - 8}' y1='{cy + cd_px/2}' x2='{ox + W + 4}' y2='{cy + cd_px/2}' stroke='#0f2942' stroke-width='1.5'/>"
+                elif "يسار" in doors_cfg:
+                    d_extra = f"<rect x='{ox - 4}' y='{cy + (cd_px - dop_px)/2}' width='12' height='{dop_px}' fill='#ffffff' stroke='#0f2942' stroke-width='2'/><line x1='{ox - 4}' y1='{cy + cd_px/2}' x2='{ox + 8}' y2='{cy + cd_px/2}' stroke='#0f2942' stroke-width='1.5'/>"
+                svg_cad = f"""<div style='margin-top:12px; text-align:center; background:#fff; padding:10px; border:1px solid #cbd5e1; border-radius:8px; direction:ltr;'>
+                <div style='font-size:12px; font-weight:bold; color:#0f2942; margin-bottom:5px;'>مخطط المسقط الأفقي للبئر والكابينة (CAD Layout - cm)</div>
+                <svg width='{W+120}' height='{D+90}' xmlns='http://w3.org' style='font-family:sans-serif;'>
+                    <rect x='{ox-8}' y='{oy-8}' width='{W+16}' height='{D+16}' fill='#e2e8f0' stroke='#334155' stroke-width='2'/>
+                    <rect x='{ox}' y='{oy}' width='{W}' height='{D}' fill='#ffffff' stroke='#0f2942' stroke-width='2'/>
+                    <rect x='{cx}' y='{cy}' width='{cw_px}' height='{cd_px}' fill='#f8fafc' stroke='#0284c7' stroke-width='2' stroke-dasharray='4,2'/>
+                    {cwt_svg}{d_front}{d_extra}
+                    <text x='{cx + cw_px/2}' y='{cy + cd_px/2 - 4}' font-size='11' font-weight='bold' fill='#0f2942' text-anchor='middle'>CABIN: {cab_w}×{cab_d}</text>
+                    <text x='{cx + cw_px/2}' y='{cy + cd_px/2 + 10}' font-size='9' fill='#475569' text-anchor='middle'>Door: {door_op} cm | {load} kg</text>
+                    <line x1='{ox}' y1='{oy-20}' x2='{ox+W}' y2='{oy-20}' stroke='#dc2626' stroke-width='1'/>
+                    <text x='{ox+W/2}' y='{oy-24}' font-size='10' font-weight='bold' fill='#dc2626' text-anchor='middle'>Shaft W: {sw} cm</text>
+                    <line x1='{ox+W+22}' y1='{oy}' x2='{ox+W+22}' y2='{oy+D}' stroke='#dc2626' stroke-width='1'/>
+                    <text x='{ox+W+26}' y='{oy+D/2}' font-size='10' font-weight='bold' fill='#dc2626' transform='rotate(90, {ox+W+26}, {oy+D/2})' text-anchor='middle'>Shaft D: {sd} cm</text>
+                </svg></div>"""
+                st.success(f"مقاس الكابينة الصافي: *{cab_w} × {cab_d} سم* | فتح الباب: *{door_op} سم* | الحمولة: *{load} كجم ({prs} أشخاص)*")
+                show_report("أبعاد ومخطط بئر المصعد", [f"البئر: {sw}×{sd} سم ({dtype})", f"نظام الفتحات: {doors_cfg}", f"الكابينة المقترحة: {cab_w}×{cab_d} سم (فتحة باب {door_op} سم)", f"الحمولة: {load} كجم ({prs} أشخاص)"], svg=svg_cad)
     with t2:
         c1, c2 = st.columns(2)
         th = c1.number_input("ارتفاع المشوار الكلي (متر):", 3.0, 200.0, 15.0, 0.5)
