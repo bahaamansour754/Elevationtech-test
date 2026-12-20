@@ -4,6 +4,10 @@ from datetime import datetime
 import os
 
 st.set_page_config(page_title="Elevation Tech", page_icon="🏢", layout="wide")
+if "all_rep" not in st.session_state:
+    st.session_state.all_rep = []
+if st.sidebar.button("🗑️ مسح التقرير المجمع"):
+    st.session_state.all_rep = []
 st.markdown("<style>.main, .stSidebar { direction: rtl; text-align: right; } .stButton>button { width: 100%; border-radius: 8px; font-weight: bold; }</style>", unsafe_allow_html=True)
 
 with st.sidebar:
@@ -19,9 +23,11 @@ with st.sidebar:
     st.caption(f"📅 التاريخ: {datetime.now().strftime('%Y-%m-%d')}")
 
 def show_report(title, items):
-    txt = f"📋 تقرير موقع - Elevation Tech\n🏗️ المشروع: {project_name}\n📌 القسم: {title}\n📅 التاريخ: {datetime.now().strftime('%Y-%m-%d %H:%M')}\n" + "-"*25 + "\n" + "\n".join([f"• {i}" for i in items]) + "\n" + "-"*25
-    st.markdown("### 📤 تقرير جاهز للنسخ والمشاركة")
-    st.code(txt, language="text")
+    st.session_state.all_rep.append(f"📌 {title}:\n" + "\n".join([f"  • {i}" for i in items]))
+    header = f"📋 تقرير موقع شامل - Elevation Tech\n🏗️ المشروع: {project_name}\n📅 التاريخ: {datetime.now().strftime('%Y-%m-%d %H:%M')}\n" + "="*25 + "\n"
+    full_txt = header + ("\n" + "-"*25 + "\n").join(st.session_state.all_rep) + "\n" + "="*25
+    st.markdown(f"### 📤 التقرير المجمع للمشروع ({len(st.session_state.all_rep)} بنود)")
+    st.code(full_txt, language="text")
 
 if section == "🏠 الرئيسية":
     st.title("🏢 أهلاً بك في منصة Elevation Tech الهندسية")
