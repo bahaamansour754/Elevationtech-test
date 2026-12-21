@@ -69,7 +69,7 @@ def show_report(title, items, svg=""):
     function clr(){x.clearRect(0,0,c.width,c.height);}
     function app(){const u=c.toDataURL(); const imgs=window.parent.document.querySelectorAll('.bahaa-sig'); imgs.forEach(i=>{i.src=u; i.style.display='inline-block';});}
     </script>""", height=175)
-    html = html.replace("م. بهاء منصور", "م. بهاء منصور<br><img class='bahaa-sig' style='display:none; height:48px; margin-top:4px;'/>")
+   
     st.markdown(html, unsafe_allow_html=True)
     st.info("💡 للطباعة أو الحفظ كملف PDF نظيف بالشعار والترويسة: اضغط Ctrl + P (أو مشاركة -> طباعة من الجوال).")
     st.download_button("⬇️ تحميل التقرير الرسمي كملف جاهز للطباعة (HTML/PDF)", data=f"<!DOCTYPE html><html dir='rtl'><head><meta charset='utf-8'><title>{project_name}</title><style>@media print {{ * {{ -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }} }}</style></head><body style='margin:20px;'>{html}<script>window.onload=function(){{window.print();}}</script></body></html>", file_name=f"Report_{project_name}.html", mime="text/html")
