@@ -212,7 +212,7 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                         is_right = "يمين" in cw
                         
                         cx = ox + (W - cw_px) / 2 + (-8 if is_right else (8 if not is_rear else 0))
-                        cy = oy + D - (15 + sill_in) - cd_px if "180°" not in doors_cfg else oy + (D - cd_px) / 2
+                        cy = oy + D - (d_zone_cm * sc + 8) - cd_px if "180°" not in doors_cfg else oy + (D - cd_px) / 2
                         ry = cy + cd_px / 2
                         jamb_l = max(10, int((sw - door_op) / 2 + door_off_mm / 10))
                         jamb_r = max(10, int(sw - door_op - jamb_l))
