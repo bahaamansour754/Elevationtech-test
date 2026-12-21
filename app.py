@@ -227,10 +227,10 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                     </defs>"""
                     shaft_b = y0 + stops * fl_h + 32
                     iso_shaft = f"""
-                        <polygon points='130,{y0} 230,{y0-35} 330,{y0} 230,{y0+35}' fill='#e2e8f0' stroke='#0f2942' stroke-width='1.5'/>
+                        
                         <polygon points='130,{y0} 230,{y0-35} 230,{shaft_b-35} 130,{shaft_b}' fill='url(#wallL)' stroke='#0f2942' stroke-width='1.5'/>
                         <polygon points='230,{y0-35} 330,{y0} 330,{shaft_b} 230,{shaft_b-35}' fill='url(#wallR)' stroke='#0f2942' stroke-width='1.5'/>
-                        <polygon points='130,{shaft_b} 230,{shaft_b-35} 330,{shaft_b} 230,{shaft_b+35}' fill='#64748b' stroke='#0f2942' stroke-width='1.5'/>
+                        
                         <line x1='185' y1='{y0-12}' x2='185' y2='{shaft_b+12}' stroke='#334155' stroke-width='2.5'/>
                         <line x1='275' y1='{y0-12}' x2='275' y2='{shaft_b+12}' stroke='#334155' stroke-width='2.5'/>
                     """
