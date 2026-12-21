@@ -146,26 +146,26 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
        dtype = c4.selectbox("نوع الباب:", ["أوتوماتيك سنتر", "أوتوماتيك تلسكوبي", "نصف أوتوماتيك (يمين)", "نصف أوتوماتيك (يسار)"])
        door_op = c5.selectbox("عرض فتحة الباب (OP):", [70, 75, 80, 85, 90, 100], index=2)
        door_h = c6.selectbox("ارتفاع الباب (OH):", [200, 210], index=0)
-       c7, c8, c9, c10 = st.columns(4)
-       cw = c7.selectbox("جهة ثقل الموازنة:", ["يسار الكابينة (Left)", "يمين الكابينة (Right)", "خلف الكابينة (Rear)"])
+       c7, c8, c9 = st.columns(3)
+       cw = c7.selectbox("جهة ثقل الموازنة:", ["يسار (Left)", "يمين (Right)", "خلف الكابينة (Rear)"])
        door_off_mm = c8.number_input("إزاحة الباب عن المركز (مم):", -400, 400, 0, 10)
-       rail_opt = c9.selectbox("مقاس السكك (كابينة + ثقل):", ["تلقائي حسب الحمولة", "T70 (10-65-70) + T50 (9-50-50)", "T90 (16-75-90) + T75 (9-65-75)", "T127 (16-89-127) + T90 (16-75-90)"])
-       sill_pos = c10.selectbox("وضع عتبة باب الدور:", ["غاطسة داخل الجدار", "بارزة داخل البئر 80 مم"])
-       doors_cfg = st.radio("ترتيب الأبواب:", ["باب واحد (0°)", "بابين متقابلين (180°)", "بابين متجاورين (90°)"], horizontal=True)
-       m_type = st.selectbox("نظام الماكينة والتعليق:", ["GMR 2:1 (بدون غرفة ماكينة)", "GMR 1:1 (بدون غرفة ماكينة)", "MR 1:1 (بغرفة ماكينة علوية)", "MR 2:1 (بغرفة ماكينة علوية)"])
+       rail_opt = c9.selectbox("مقاس السكك (كابينة / ثقل):", ["T70 (10-65-70) + T50 (9-50-50)", "T90 (16-75-90) + T75 (9-65-75)", "T127 (16-89-127) + T90 (16-75-90)"])
+       doors_cfg = st.radio("الأبواب:", ["باب واحد (0°)", "بابان متقابلان (180°)", "بابان متجاوران (90°)"], horizontal=True)
+       m_type = st.selectbox("نظام التعليق والجر:", ["GMR 2:1 (ماكينة بدون غرفة ماكينة)", "MR 1:1 (ماكينة علوية بغرفة)", "MR 2:1 (ماكينة علوية بغرفة)"])
        c11, c12, c13 = st.columns(3)
        stops = c11.number_input("عدد الوقفات:", 2, 30, 4)
-       pit_cm = c12.number_input("عمق الحفرة Pit (سم):", 100, 320, 150, 10)
-       oh_cm = c13.number_input("الارتفاع العلوي OH (سم):", 340, 600, 400, 10)
-       if st.button("اعتماد الحساب والمخطط الهندسي ✨", key="b_shaft"):
+       pit_cm = c12.number_input("عمق الحفرة Pit (سم):", 30, 320, 150)
+       oh_cm = c13.number_input("الارتفاع العلوي OH (سم):", 340, 600, 400)
+            if st.button("اعتماد الحساب والمخطط الهندسي ✨", key="b_shaft"):
+                d_zone_cm = 18 if "تلسكوبي" in dtype else 12
                 if "90°" in doors_cfg:
-                    cw = "يمين الكابينة (Right)"
-                    max_w, max_d = sw - 45, sd - 45
+                    cw = "يمين (Right)"
+                    max_w, max_d = sw - 45, sd - (33 + d_zone_cm)
                 elif "180°" in doors_cfg:
-                    cw = "يسار الكابينة (Left)" if "خلف" in cw else cw
-                    max_w, max_d = sw - 45, sd - 40
+                    cw = "يسار (Left)" if "خلف" in cw else cw
+                    max_w, max_d = sw - 45, sd - (28 + d_zone_cm * 2)
                 else:
-                    max_w, max_d = (sw - 45, sd) if "خلف" not in cw else (sw, sd - 40)
+                    max_w, max_d = (sw - 45, sd - (28 + d_zone_cm)) if "خلف" not in cw else (sw - 40, sd - (43 + d_zone_cm))
                 if max_w < 75 or max_d < 85:
                     st.error("⚠️ أبعاد البئر ضيقة ولا تكفي حسب كود EN 81.")
                 else:
@@ -252,11 +252,10 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                             cwt_svg = el("rect", x=cwt_x, y=oy+10, width=cwt_w, height=11, fill="#f8fafc", stroke="#0f172a", stroke_width="1") + el("path", d=f"M{cwt_x-3},{oy+11} h3 v3.5 h5 v2 h-5 v3.5 h-3 z", fill="#0f172a") + el("path", d=f"M{cwt_x+cwt_w+3},{oy+11} h-3 v3.5 h-5 v2 h5 v3.5 h3 z", fill="#0f172a")
                             v_chain_l = ""
                         top_chain = el("line", x1=ox, y1=oy, x2=ox, y2=oy-wt_c-10, stroke="#0f172a", stroke_width="0.5") + el("line", x1=rl_x, y1=ry, x2=rl_x, y2=oy-wt_c-10, stroke="#0f172a", stroke_width="0.5") + el("line", x1=rr_x, y1=ry, x2=rr_x, y2=oy-wt_c-10, stroke="#0f172a", stroke_width="0.5") + el("line", x1=ox+W, y1=oy, x2=ox+W, y2=oy-wt_c-10, stroke="#0f172a", stroke_width="0.5") + dim_h(ox, rl_x, oy-wt_c-7, f"{int((rl_x-ox)/sc*10)}") + dim_h(rl_x, rr_x, oy-wt_c-7, f"CAR DBG {car_dbg}") + dim_h(rr_x, ox+W, oy-wt_c-7, f"{int((ox+W-rr_x)/sc*10)}")
-                        d_y_sill = (oy + D - 6) if sill_in > 0 else (oy + D + 3)
-                        d_y_car = (oy + D - 13) if sill_in > 0 else (oy + D - 5)
-                        d_front = el("rect", x=sx_front, y=oy+D-1, width=dop_px, height=wt_c+2, fill="#ffffff") + el("line", x1=sx_front, y1=oy+D-1, x2=sx_front, y2=oy+D+wt_c+1, stroke="#0f172a", stroke_width="1.1") + el("line", x1=sx_front+dop_px, y1=oy+D-1, x2=sx_front+dop_px, y2=oy+D+wt_c+1, stroke="#0f172a", stroke_width="1.1") + el("rect", x=sx_front-6, y=d_y_sill, width=dop_px+12, height=4, fill="#e2e8f0", stroke="#0f172a", stroke_width="0.85") + el("rect", x=sx_front-6, y=d_y_car, width=dop_px+12, height=4, fill="#ffffff", stroke="#0f172a", stroke_width="0.85") + el("line", x1=sx_front+dop_px/2, y1=d_y_car, x2=sx_front+dop_px/2, y2=d_y_sill+4, stroke="#0f172a", stroke_width="0.8")
-                        d_extra = (el("rect", x=sx_front, y=oy-wt_c-1, width=dop_px, height=wt_c+2, fill="#ffffff") + el("rect", x=sx_front-6, y=oy-7, width=dop_px+12, height=4, fill="#e2e8f0", stroke="#0f172a", stroke_width="0.85") + el("rect", x=sx_front-6, y=oy+1, width=dop_px+12, height=4, fill="#ffffff", stroke="#0f172a", stroke_width="0.85")) if "180°" in doors_cfg else ""
-                        cab_dims = el("line", x1=cx+2, y1=cy+cd_px*0.24, x2=cx+cw_px-2, y2=cy+cd_px*0.24, stroke="#dc2626", stroke_width="0.75") + tx(cx+cw_px*0.35, cy+cd_px*0.24-2, f"CW {int(cab_w*10)}", font_size="7", font_weight="bold", fill="#dc2626", text_anchor="middle") + el("line", x1=cx+cw_px*0.84, y1=cy+2, x2=cx+cw_px*0.84, y2=cy+cd_px-2, stroke="#dc2626", stroke_width="0.75") + tx(cx+cw_px*0.84-2.5, cy+cd_px*0.65, f"CD {int(cab_d*10)}", font_size="7", font_weight="bold", fill="#dc2626", transform=f"rotate(-90,{cx+cw_px*0.84-2.5},{cy+cd_px*0.65})", text_anchor="middle") + dim_v(oy, cy, cx+cw_px*0.48, f"{int((cy-oy)/sc*10)}", "#059669", 5) + dim_h(cx+cw_px, ox+W, cy+cd_px*0.45, f"{int((ox+W-(cx+cw_px))/sc*10)}", "#059669", cy+cd_px*0.45-2) + dim_v(cy+cd_px, oy+D, sx_front+14, f"{int((oy+D-(cy+cd_px))/sc*10)}", "#dc2626", 6) + dim_h(ox, cwt_x, cwt_y1-15, f"{int((cwt_x-ox)/sc*10)}", "#0284c7", cwt_y1-17)
+                        dz_px = d_zone_cm * sc
+                        d_front = el("rect", x=sx_front, y=oy+D-1, width=dop_px, height=wt_c+2, fill="#ffffff") + el("line", x1=sx_front, y1=oy+D-1, x2=sx_front, y2=oy+D+wt_c+1, stroke="#0f172a", stroke_width="1.2") + el("line", x1=sx_front+dop_px, y1=oy+D-1, x2=sx_front+dop_px, y2=oy+D+wt_c+1, stroke="#0f172a", stroke_width="1.2") + el("rect", x=sx_front-6, y=oy+D-dz_px*0.42, width=dop_px+12, height=dz_px*0.42, fill="#cbd5e1", stroke="#0f172a", stroke_width="0.9") + el("rect", x=sx_front-6, y=oy+D-dz_px, width=dop_px+12, height=dz_px*0.36, fill="#ffffff", stroke="#0f172a", stroke_width="0.9") + el("line", x1=sx_front+dop_px/2, y1=oy+D-dz_px, x2=sx_front+dop_px/2, y2=oy+D, stroke="#0f172a", stroke_width="0.8")
+                        d_extra = (el("rect", x=sx_front, y=oy-wt_c-1, width=dop_px, height=wt_c+2, fill="#ffffff") + el("rect", x=sx_front-6, y=oy, width=dop_px+12, height=dz_px*0.42, fill="#cbd5e1", stroke="#0f172a", stroke_width="0.9") + el("rect", x=sx_front-6, y=oy+dz_px*0.64, width=dop_px+12, height=dz_px*0.36, fill="#ffffff", stroke="#0f172a", stroke_width="0.9")) if "180°" in doors_cfg else ""
+                        cab_dims = el("line", x1=cx+2, y1=cy+cd_px*0.24, x2=cx+cw_px-2, y2=cy+cd_px*0.24, stroke="#dc2626", stroke_width="0.75") + tx(cx+cw_px*0.35, cy+cd_px*0.24-2, f"CW {int(cab_w*10)}", font_size="7", font_weight="bold", fill="#dc2626", text_anchor="middle") + el("line", x1=cx+cw_px*0.84, y1=cy+2, x2=cx+cw_px*0.84, y2=cy+cd_px-2, stroke="#dc2626", stroke_width="0.75") + tx(cx+cw_px*0.84-2.5, cy+cd_px*0.65, f"CD {int(cab_d*10)}", font_size="7", font_weight="bold", fill="#dc2626", transform=f"rotate(-90,{cx+cw_px*0.84-2.5},{cy+cd_px*0.65})", text_anchor="middle") + dim_v(oy, cy, cx+cw_px*0.48, f"{int((cy-oy)/sc*10)}", "#059669", 5) + dim_h(cx+cw_px, ox+W, cy+cd_px*0.45, f"{int((ox+W-(cx+cw_px))/sc*10)}", "#059669", cy+cd_px*0.45-2) + dim_v(oy+D-dz_px, oy+D, sx_front+16, f"{int(d_zone_cm*10)}", "#dc2626", 6) + (dim_h(ox, cwt_x, oy+42, f"{int((cwt_x-ox)/sc*10)}", "#0284c7", oy+40) if not is_rear else "")
                         bot_chain = el("line", x1=ox, y1=oy+D, x2=ox, y2=oy+D+wt_c+20, stroke="#0f172a", stroke_width="0.5") + el("line", x1=sx_front, y1=oy+D, x2=sx_front, y2=oy+D+wt_c+11, stroke="#0f172a", stroke_width="0.5") + el("line", x1=sx_front+dop_px, y1=oy+D, x2=sx_front+dop_px, y2=oy+D+wt_c+11, stroke="#0f172a", stroke_width="0.5") + el("line", x1=ox+W, y1=oy+D, x2=ox+W, y2=oy+D+wt_c+20, stroke="#0f172a", stroke_width="0.5") + dim_h(ox, sx_front, oy+D+wt_c+8, f"{jamb_l*10}") + dim_h(sx_front, sx_front+dop_px, oy+D+wt_c+8, f"OPENING {int(door_op*10)}", "#059669") + dim_h(sx_front+dop_px, ox+W, oy+D+wt_c+8, f"{jamb_r*10}") + dim_h(ox, ox+W, oy+D+wt_c+18, f"SHAFT WIDTH {int(sw*10)}", "#0284c7", oy+D+wt_c+26)
                         right_chain = el("line", x1=ox+W, y1=oy, x2=ox+W+wt_c+16, y2=oy, stroke="#0f172a", stroke_width="0.5") + el("line", x1=ox+W, y1=ry, x2=ox+W+wt_c+9, y2=ry, stroke="#0f172a", stroke_width="0.5") + el("line", x1=ox+W, y1=oy+D, x2=ox+W+wt_c+16, y2=oy+D, stroke="#0f172a", stroke_width="0.5") + dim_v(oy, ry, ox+W+wt_c+6, f"{int((ry-oy)/sc*10)}") + dim_v(ry, oy+D, ox+W+wt_c+6, f"{int((oy+D-ry)/sc*10)}") + dim_v(oy, oy+D, ox+W+wt_c+14, f"SHAFT DEPTH {int(sd*10)}", "#0284c7", 8)
                         dim_svg = top_chain + v_chain_l + bot_chain + right_chain + cab_dims
