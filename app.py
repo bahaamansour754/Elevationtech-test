@@ -210,7 +210,7 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                         ox, oy, wt_c = 84, 58, 16
                         is_rear = "خلف" in cw
                         is_right = "يمين" in cw
-                        sill_in = 8 if "بارزة" in sill_pos else 0
+                        
                         cx = ox + (W - cw_px) / 2 + (-8 if is_right else (8 if not is_rear else 0))
                         cy = oy + D - (15 + sill_in) - cd_px if "180°" not in doors_cfg else oy + (D - cd_px) / 2
                         ry = cy + cd_px / 2
