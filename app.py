@@ -1,7 +1,10 @@
 import streamlit as st
 import math
 from datetime import datetime
+from PIL import Image
+from streamlit_drawable_canvas import st_canvas
 import os
+import io, base64
 
 st.set_page_config(page_title="Elevation Tech", page_icon="🏢", layout="wide")
 if "all_rep" not in st.session_state:
@@ -26,6 +29,22 @@ import base64
 
 def show_report(title, items, svg=""):
     st.session_state.all_rep.append((title, items, svg))
+    sig_eng, sig_cli = "", ""
+    with st.expander("✍️ التوقيع الإلكتروني الحي من الجوال / الشاشة (قبل الطباعة)", expanded=False):
+        sc1, sc2 = st.columns(2)
+        with sc1:
+            st.caption("توقيع المهندس المسؤول (م. بهاء):")
+            c_eng = st_canvas(stroke_width=2, stroke_color="#0f2942", background_color="#f8fafc", height=90, width=220, drawing_mode="freedraw", key="sig_e")
+        with sc2:
+            st.caption("توقيع العميل / الاستشاري:")
+            c_cli = st_canvas(stroke_width=2, stroke_color="#0284c7", background_color="#f8fafc", height=90, width=220, drawing_mode="freedraw", key="sig_c")
+    for img_d, target in [(c_eng.image_data, "e"), (c_cli.image_data, "c")]:
+        if img_d is not None and img_d[:, :, 3].sum() > 0:
+            buf = io.BytesIO()
+            Image.fromarray(img_d.astype("uint8")).save(buf, format="PNG")
+            tag = f"<br><img src='data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}' style='height:45px;'/>"
+            if target == "e": sig_eng = tag
+            else: sig_cli = tag
     logo_html = ""
     if os.path.exists("logo.png"):
         with open("logo.png", "rb") as f:
@@ -44,7 +63,7 @@ def show_report(title, items, svg=""):
     <div style='margin-bottom:14px; padding:10px 14px; color:#334155; font-size:14px; line-height:1.8; border-right:3px solid #0284c7; background:rgba(248, 250, 252, 0.85);'><b>السادة الأفاضل / إدارة المشروع الموقرة، تحية طيبة وبعد،،</b><br>يسر شركة <b>تقنية الارتفاع (Elevation Tech)</b> أن تتقدم لكم بهذا التقرير الهندسي والمقايسة الفنية المعتمدة للمشروع، والتي تم إعدادها وفق أعلى المعايير والمواصفات الهندسية القياسية لضمان كفاءة التشغيل والسلامة والجودة التنفيذية.</div>
     <div style='background:#f1f5f9; padding:10px 15px; border-radius:6px; margin-bottom:15px; font-size:15px;'><b>🏗️ اسم المشروع:</b> {project_name} &nbsp;|&nbsp; <b>📑 عدد البنود:</b> {len(st.session_state.all_rep)}</div>
     {rows}
-    <div style='margin-top:25px; padding-top:12px; border-top:1px dashed #94a3b8; display:flex; justify-content:space-between; font-size:13px; color:#334155;'><span><b>المهندس المسؤول:</b> م. بهاء ناشد منصور</span><span><b>اعتماد الإدارة / الختم:</b> ............................</span></div>
+    <div style='margin-top:25px; padding-top:12px; border-top:1px dashed #94a3b8; display:flex; justify-content:space-between; font-size:13px; color:#334155;'><span><b>المهندس المسؤول:</b> م. بهاء منصور{sig_eng}</span><span><b>اعتماد العميل / الاستشاري:</b>{sig_cli if sig_cli else ' ............................'}</span></div>
     <div style='margin-top:12px; text-align:center; font-size:11px; color:#94a3b8;'>Elevation Tech Engineering Platform | المملكة العربية السعودية — جميع الحسابات مطابقة للكود السعودي SBC 1101 & EN 81-20</div>
     </div></div>"""
     st.markdown(f"<h3 class='no-print'>📄 معاينة التقرير الرسمي ({len(st.session_state.all_rep)} بنود)</h3>", unsafe_allow_html=True)
@@ -124,9 +143,11 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
        dtype = c4.selectbox("نوع الباب:", ["أوتوماتيك سنتر", "أوتوماتيك تلسكوبي", "نصف أوتوماتيك (يمين)", "نصف أوتوماتيك (يسار)"])
        door_op = c5.selectbox("عرض فتحة الباب (OP):", [70, 75, 80, 85, 90, 100], index=2)
        door_h = c6.selectbox("ارتفاع الباب (OH):", [200, 210], index=0)
-       c7, c8 = st.columns(2)
-       cw = c7.radio("موقع ثقل الموازنة:", ["خلفي (Rear)", "جانبي (Side)"], horizontal=True)
-       doors_cfg = c8.selectbox("عدد واتجاه الفتحات:", ["فتحة واحدة (أمامية)", "فتحتان متقابلتان (180°)", "فتحتان متجاورتان (90° - يمين)", "فتحتان متجاورتان (90° - يسار)"])
+       c7, c8, c9, c10 = st.columns(4)
+        cw = c7.radio("ثقل الموازنة:", ["خلفي (Rear)", "جانبي (Side)"], horizontal=True)
+        doors_cfg = c8.selectbox("الفتحات:", ["فتحة واحدة (أمامية)", "فتحتان متقابلتان (180°)", "فتحتان متجاورتان (90° - يمين)", "فتحتان متجاورتان (90° - يسار)"])
+        m_type = c9.selectbox("نوع الماكينة والتعليق:", ["بدون غرفة MRL (2:1)", "بغرفة علوية MR (1:1)", "بغرفة علوية MR (2:1)"])
+        stops = c10.number_input("عدد الوقفات:", 2, 12, 3, 1)
        if st.button("احسب أبعاد الكابينة وارسم المخطط", key="b_shaft"):
             if "90°" in doors_cfg:
                 cw = "خلفي (Rear)"
@@ -212,6 +233,14 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                     dims_svg = f"""<line x1='{ox}' y1='{oy-wt-22}' x2='{ox}' y2='{oy-2}' stroke='#dc2626' stroke-width='0.8'/><line x1='{ox+W}' y1='{oy-wt-22}' x2='{ox+W}' y2='{oy-2}' stroke='#dc2626' stroke-width='0.8'/><line x1='{ox+3}' y1='{oy-wt-16}' x2='{ox+W-3}' y2='{oy-wt-16}' stroke='#dc2626' stroke-width='1.2' marker-start='url(#arr)' marker-end='url(#arr)'/><text x='{ox+W/2}' y='{oy-wt-20}' font-size='10' font-weight='bold' fill='#dc2626' text-anchor='middle'>Clear Shaft W: {sw} cm</text><line x1='{ox+W+2}' y1='{oy}' x2='{ox+W+wt+24}' y2='{oy}' stroke='#dc2626' stroke-width='0.8'/><line x1='{ox+W+2}' y1='{oy+D}' x2='{ox+W+wt+24}' y2='{oy+D}' stroke='#dc2626' stroke-width='0.8'/><line x1='{ox+W+wt+18}' y1='{oy+3}' x2='{ox+W+wt+18}' y2='{oy+D-3}' stroke='#dc2626' stroke-width='1.2' marker-start='url(#arr)' marker-end='url(#arr)'/><text x='{ox+W+wt+22}' y='{oy+D/2}' font-size='10' font-weight='bold' fill='#dc2626' transform='rotate(90, {ox+W+wt+22}, {oy+D/2})' text-anchor='middle'>Clear Shaft D: {sd} cm</text><line x1='{ox-wt-22}' y1='{oy}' x2='{ox-2}' y2='{oy}' stroke='#059669' stroke-width='0.8'/><line x1='{ox-wt-22}' y1='{ry}' x2='{ox-2}' y2='{ry}' stroke='#059669' stroke-width='0.8'/><line x1='{ox-wt-16}' y1='{oy+3}' x2='{ox-wt-16}' y2='{ry-3}' stroke='#059669' stroke-width='1.2' marker-start='url(#arrG)' marker-end='url(#arrG)'/><text x='{ox-wt-20}' y='{oy+(ry-oy)/2}' font-size='9' font-weight='bold' fill='#059669' transform='rotate(-90, {ox-wt-20}, {oy+(ry-oy)/2})' text-anchor='middle'>Rail CL: {rail_y_offset} cm</text>"""
                     legend_svg = f"""<rect x='15' y='{oy+D+wt+22}' width='{W+120}' height='56' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.2'/><text x='{ox+W/2}' y='{oy+D+wt+38}' font-size='10' font-weight='bold' fill='#0f2942' text-anchor='middle'>Car DBG: {car_dbg} cm ({car_rail})  |  CWT DBG: {cwt_dbg} cm ({cwt_rail})</text><text x='{ox+W/2}' y='{oy+D+wt+53}' font-size='9' fill='#334155' text-anchor='middle'>Door OP: {door_op}×{door_h} cm | Rough Opening: {rough_w}×{rough_h} cm | Scale: AutoCAD-Fit</text><text x='{ox+W/2}' y='{oy+D+wt+68}' font-size='8.5' fill='#64748b' text-anchor='middle'>■ Concrete Wall   ▬ T-Guide Rail   —·— Centerline (CL)   ▒ Landing Sill</text>"""
                     svg_cad = f"""<div style='margin-top:12px; text-align:center; background:#fff; padding:10px; border:1px solid #cbd5e1; border-radius:8px; direction:ltr;'><div style='font-size:12px; font-weight:bold; color:#0f2942; margin-bottom:5px;'>مخطط شبلونة البئر والسكك والأعتاب (AutoCAD Shop Drawing - cm)</div><svg width='{W+150}' height='{D+155}' xmlns='http://w3.org' style='font-family:sans-serif;'>{defs_cad}{walls_svg}{cl_svg}{rails_svg}{dbg_line}{cwt_svg}{d_front}{d_extra}{dims_svg}{legend_svg}</svg></div>"""
+                    fl_h = 34
+                    h_tot = stops * fl_h + 70
+                    y_top = 48 if "MR (" in m_type else 22
+                    mr_box = f"<polygon points='55,{y_top} 145,{y_top} 165,{y_top-14} 75,{y_top-14}' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.5'/><rect x='55' y='{y_top-28}' width='90' height='28' fill='#e2e8f0' stroke='#0f2942' stroke-width='1.5'/><circle cx='95' cy='{y_top-14}' r='8' fill='#0284c7' stroke='#0f2942'/><text x='180' y='{y_top-10}' font-size='9' font-weight='bold' fill='#0f2942'>Machine Room (MR)</text>" if "MR (" in m_type else f"<rect x='75' y='{y_top+4}' width='42' height='14' rx='3' fill='#0284c7' stroke='#0f2942'/><text x='175' y='{y_top+14}' font-size='9' font-weight='bold' fill='#0284c7'>Gearless MRL (Inside Shaft)</text>"
+                    floors_svg = "".join([f"<line x1='60' y1='{y_top+24+i*fl_h}' x2='140' y2='{y_top+24+i*fl_h}' stroke='#94a3b8' stroke-dasharray='3,2'/><rect x='118' y='{y_top+28+i*fl_h}' width='16' height='26' fill='#cbd5e1' stroke='#0f2942'/><text x='175' y='{y_top+44+i*fl_h}' font-size='9' fill='#334155'>Stop {stops-i} ({'G' if i==stops-1 else f'F{stops-1-i}'})</text>" for i in range(stops)])
+                    ropes_svg = f"<line x1='88' y1='{y_top+18}' x2='88' y2='{y_top+24+fl_h}' stroke='#dc2626' stroke-width='1.3'/><line x1='96' y1='{y_top+18}' x2='96' y2='{y_top+24+fl_h}' stroke='#dc2626' stroke-width='1.3'/><circle cx='92' cy='{y_top+24+fl_h}' r='5' fill='#f59e0b' stroke='#0f2942'/>" if "2:1" in m_type else f"<line x1='92' y1='{y_top+18}' x2='92' y2='{y_top+24+fl_h}' stroke='#dc2626' stroke-width='1.6'/>"
+                    svg_3d = f"<div style='margin-top:10px; text-align:center; background:#fff; padding:10px; border:1px solid #cbd5e1; border-radius:8px; direction:ltr;'><div style='font-size:12px; font-weight:bold; color:#0f2942; margin-bottom:4px;'>المقطع الرأسي المجسم للمصعد ونظام التعليق ({m_type} | {stops} Stops)</div><svg width='320' height='{h_tot}' xmlns='http://w3.org' style='font-family:sans-serif;'><polygon points='60,{y_top+24} 140,{y_top+24} 160,{y_top+10} 80,{y_top+10}' fill='#f1f5f9' stroke='#0f2942' stroke-width='1.5'/><rect x='60' y='{y_top+24}' width='80' height='{stops*fl_h+16}' fill='#f8fafc' stroke='#0f2942' stroke-width='1.8'/><polygon points='140,{y_top+24} 160,{y_top+10} 160,{y_top+10+stops*fl_h+16} 140,{y_top+24+stops*fl_h+16}' fill='#e2e8f0' stroke='#0f2942' stroke-width='1.5'/>{mr_box}{floors_svg}{ropes_svg}<rect x='76' y='{y_top+28+fl_h}' width='32' height='26' fill='#0284c7' opacity='0.85' stroke='#0f2942' stroke-width='1.4'/><text x='92' y='{y_top+44+fl_h}' font-size='8' font-weight='bold' fill='#fff' text-anchor='middle'>CAB</text><rect x='64' y='{y_top+28+(stops-1)*fl_h}' width='8' height='22' fill='#475569'/><rect x='60' y='{y_top+24+stops*fl_h}' width='80' height='16' fill='#cbd5e1' stroke='#0f2942'/><text x='100' y='{y_top+35+stops*fl_h}' font-size='8' font-weight='bold' fill='#0f2942' text-anchor='middle'>PIT (120 cm)</text></svg></div>"
+                    svg_cad = svg_cad + svg_3d
                     st.success(f"*Car DBG: {car_dbg} سم ({car_rail})* | *CWT DBG: {cwt_dbg} سم ({cwt_rail})* | عتبة الباب الداخلية: *{door_op} سم*")
                     show_report("مخطط شبلونة البئر والسكك (SBC 1101 & EN 81-20)", [f"البئر الصافي: {sw}×{sd} سم | الفتحات: {doors_cfg} | الحمولة: {load} كجم ({prs} أشخاص)", f"عتبة الباب الداخلية (Door Sill): {dtype} — الفتحة الصافية {door_op}×{door_h} سم (الفتحة الإنشائية: {rough_w}×{rough_h} سم)", f"سكك الكابينة: {car_rail} | المسافة البينية Car DBG: {car_dbg} سم (سنتر السكة من الخلف: {rail_y_offset} سم)", f"سكك ثقل الموازنة: {cwt_rail} | المسافة البينية CWT DBG: {cwt_dbg} سم", f"اشتراطات الأعمال المدنية والكهرباء (KSA): عمق الحفرة (Pit) ≥ 120 سم | ارتفاع الدور الأخير (Overhead) ≥ 380 سم | التغذية: 380V / 3-Phase / 60Hz"], svg=svg_cad)
 
