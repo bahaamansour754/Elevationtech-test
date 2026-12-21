@@ -51,19 +51,25 @@ def show_report(title, items, svg=""):
     <div style='margin-top:12px; text-align:center; font-size:11px; color:#94a3b8;'>Elevation Tech Engineering Platform | المملكة العربية السعودية — جميع الحسابات مطابقة للكود السعودي SBC 1101 & EN 81-20</div>
     </div></div>"""
     st.markdown(f"<h3 class='no-print'>📄 معاينة التقرير الفني المعتمد ({len(st.session_state.all_rep)})</h3>", unsafe_allow_html=True)
-    with st.expander("✍️ لوحة التوقيع المباشر للمهندس المعتمد (ارسم توقيعك بالماوس أو بإصبعك من الجوال)", expanded=True):
-        from streamlit_drawable_canvas import st_canvas
-        from PIL import Image
-        import io
-        c_sig, _ = st.columns([1, 2])
-        with c_sig:
-            canvas_res = st_canvas(fill_color="rgba(255,255,255,0)", stroke_width=2.5, stroke_color="#1e3a8a", background_color="#ffffff", height=95, width=260, drawing_mode="freedraw", key=f"sig_{ref_no}")
-        sig_img = ""
-        if canvas_res.image_data is not None and canvas_res.image_data[:, :, 3].sum() > 0:
-            buf = io.BytesIO()
-            Image.fromarray(canvas_res.image_data.astype("uint8")).save(buf, format="PNG")
-            sig_img = f"<br><img src='data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}' style='height:46px; margin-top:4px;'/>"
-    html = html.replace("م. بهاء منصور", f"م. بهاء منصور{sig_img}")
+    import streamlit.components.v1 as components
+    components.html("""<div dir='rtl' style='font-family:sans-serif; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; text-align:center;'>
+    <div style='font-size:13px; font-weight:bold; color:#0f2942; margin-bottom:6px;'>✍️ وقّع هنا بالماوس أو بإصبعك من الجوال ثم اضغط (اعتماد التوقيع)</div>
+    <canvas id='sig' width='300' height='95' style='background:#fff; border:1.5px dashed #0284c7; border-radius:6px; touch-action:none; cursor:crosshair;'></canvas><br>
+    <button onclick='clr()' style='margin-top:6px; padding:4px 12px; border:1px solid #94a3b8; border-radius:4px; background:#fff; cursor:pointer;'>مسح</button>
+    <button onclick='app()' style='margin-top:6px; margin-right:8px; padding:4px 14px; border:none; border-radius:4px; background:#0284c7; color:#fff; font-weight:bold; cursor:pointer;'>اعتماد التوقيع في التقرير ✓</button>
+    </div><script>
+    const c=document.getElementById('sig'), x=c.getContext('2d'); let d=false;
+    x.strokeStyle='#1e3a8a'; x.lineWidth=2.5; x.lineCap='round';
+    const pos=e=>{const r=c.getBoundingClientRect(), t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left, y:t.clientY-r.top};};
+    const st=e=>{d=true; const p=pos(e); x.beginPath(); x.moveTo(p.x,p.y);};
+    const mv=e=>{if(!d)return; e.preventDefault(); const p=pos(e); x.lineTo(p.x,p.y); x.stroke();};
+    const en=()=>{d=false;};
+    c.onmousedown=st; c.onmousemove=mv; window.onmouseup=en;
+    c.ontouchstart=st; c.ontouchmove=mv; c.ontouchend=en;
+    function clr(){x.clearRect(0,0,c.width,c.height);}
+    function app(){const u=c.toDataURL(); const imgs=window.parent.document.querySelectorAll('.bahaa-sig'); imgs.forEach(i=>{i.src=u; i.style.display='inline-block';});}
+    </script>""", height=175)
+    html = html.replace("م. بهاء منصور", "م. بهاء منصور<br><img class='bahaa-sig' style='display:none; height:48px; margin-top:4px;'/>")
     st.markdown(html, unsafe_allow_html=True)
     st.info("💡 للطباعة أو الحفظ كملف PDF نظيف بالشعار والترويسة: اضغط Ctrl + P (أو مشاركة -> طباعة من الجوال).")
     st.download_button("⬇️ تحميل التقرير الرسمي كملف جاهز للطباعة (HTML/PDF)", data=f"<!DOCTYPE html><html dir='rtl'><head><meta charset='utf-8'><title>{project_name}</title><style>@media print {{ * {{ -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }} }}</style></head><body style='margin:20px;'>{html}<script>window.onload=function(){{window.print();}}</script></body></html>", file_name=f"Report_{project_name}.html", mime="text/html")
