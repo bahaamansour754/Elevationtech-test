@@ -216,13 +216,96 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                     dims_svg = f"""<line x1='{ox}' y1='{oy-wt-22}' x2='{ox}' y2='{oy-2}' stroke='#dc2626' stroke-width='0.8'/><line x1='{ox+W}' y1='{oy-wt-22}' x2='{ox+W}' y2='{oy-2}' stroke='#dc2626' stroke-width='0.8'/><line x1='{ox+3}' y1='{oy-wt-16}' x2='{ox+W-3}' y2='{oy-wt-16}' stroke='#dc2626' stroke-width='1.2' marker-start='url(#arr)' marker-end='url(#arr)'/><text x='{ox+W/2}' y='{oy-wt-20}' font-size='10' font-weight='bold' fill='#dc2626' text-anchor='middle'>Clear Shaft W: {sw} cm</text><line x1='{ox+W+2}' y1='{oy}' x2='{ox+W+wt+24}' y2='{oy}' stroke='#dc2626' stroke-width='0.8'/><line x1='{ox+W+2}' y1='{oy+D}' x2='{ox+W+wt+24}' y2='{oy+D}' stroke='#dc2626' stroke-width='0.8'/><line x1='{ox+W+wt+18}' y1='{oy+3}' x2='{ox+W+wt+18}' y2='{oy+D-3}' stroke='#dc2626' stroke-width='1.2' marker-start='url(#arr)' marker-end='url(#arr)'/><text x='{ox+W+wt+22}' y='{oy+D/2}' font-size='10' font-weight='bold' fill='#dc2626' transform='rotate(90, {ox+W+wt+22}, {oy+D/2})' text-anchor='middle'>Clear Shaft D: {sd} cm</text><line x1='{ox-wt-22}' y1='{oy}' x2='{ox-2}' y2='{oy}' stroke='#059669' stroke-width='0.8'/><line x1='{ox-wt-22}' y1='{ry}' x2='{ox-2}' y2='{ry}' stroke='#059669' stroke-width='0.8'/><line x1='{ox-wt-16}' y1='{oy+3}' x2='{ox-wt-16}' y2='{ry-3}' stroke='#059669' stroke-width='1.2' marker-start='url(#arrG)' marker-end='url(#arrG)'/><text x='{ox-wt-20}' y='{oy+(ry-oy)/2}' font-size='9' font-weight='bold' fill='#059669' transform='rotate(-90, {ox-wt-20}, {oy+(ry-oy)/2})' text-anchor='middle'>Rail CL: {rail_y_offset} cm</text>"""
                     legend_svg = f"""<rect x='15' y='{oy+D+wt+22}' width='{W+120}' height='56' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.2'/><text x='{ox+W/2}' y='{oy+D+wt+38}' font-size='10' font-weight='bold' fill='#0f2942' text-anchor='middle'>Car DBG: {car_dbg} cm ({car_rail})  |  CWT DBG: {cwt_dbg} cm ({cwt_rail})</text><text x='{ox+W/2}' y='{oy+D+wt+53}' font-size='9' fill='#334155' text-anchor='middle'>Door OP: {door_op}×{door_h} cm | Rough Opening: {rough_w}×{rough_h} cm | Scale: AutoCAD-Fit</text><text x='{ox+W/2}' y='{oy+D+wt+68}' font-size='8.5' fill='#64748b' text-anchor='middle'>■ Concrete Wall   ▬ T-Guide Rail   —·— Centerline (CL)   ▒ Landing Sill</text>"""
                     svg_cad = f"""<div style='margin-top:12px; text-align:center; background:#fff; padding:10px; border:1px solid #cbd5e1; border-radius:8px; direction:ltr;'><div style='font-size:12px; font-weight:bold; color:#0f2942; margin-bottom:5px;'>مخطط شبلونة البئر والسكك والأعتاب (AutoCAD Shop Drawing - cm)</div><svg width='{W+150}' height='{D+155}' xmlns='http://w3.org' style='font-family:sans-serif;'>{defs_cad}{walls_svg}{cl_svg}{rails_svg}{dbg_line}{cwt_svg}{d_front}{d_extra}{dims_svg}{legend_svg}</svg></div>"""
-                    fl_h = 34
-                    h_tot = stops * fl_h + 70
-                    y_top = 48 if "MR (" in m_type else 22
-                    mr_box = f"<polygon points='55,{y_top} 145,{y_top} 165,{y_top-14} 75,{y_top-14}' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.5'/><rect x='55' y='{y_top-28}' width='90' height='28' fill='#e2e8f0' stroke='#0f2942' stroke-width='1.5'/><circle cx='95' cy='{y_top-14}' r='8' fill='#0284c7' stroke='#0f2942'/><text x='180' y='{y_top-10}' font-size='9' font-weight='bold' fill='#0f2942'>Machine Room (MR)</text>" if "MR (" in m_type else f"<rect x='75' y='{y_top+4}' width='42' height='14' rx='3' fill='#0284c7' stroke='#0f2942'/><text x='175' y='{y_top+14}' font-size='9' font-weight='bold' fill='#0284c7'>Gearless MRL (Inside Shaft)</text>"
-                    floors_svg = "".join([f"<line x1='60' y1='{y_top+24+i*fl_h}' x2='140' y2='{y_top+24+i*fl_h}' stroke='#94a3b8' stroke-dasharray='3,2'/><rect x='118' y='{y_top+28+i*fl_h}' width='16' height='26' fill='#cbd5e1' stroke='#0f2942'/><text x='175' y='{y_top+44+i*fl_h}' font-size='9' fill='#334155'>Stop {stops-i} ({'G' if i==stops-1 else f'F{stops-1-i}'})</text>" for i in range(stops)])
-                    ropes_svg = f"<line x1='88' y1='{y_top+18}' x2='88' y2='{y_top+24+fl_h}' stroke='#dc2626' stroke-width='1.3'/><line x1='96' y1='{y_top+18}' x2='96' y2='{y_top+24+fl_h}' stroke='#dc2626' stroke-width='1.3'/><circle cx='92' cy='{y_top+24+fl_h}' r='5' fill='#f59e0b' stroke='#0f2942'/>" if "2:1" in m_type else f"<line x1='92' y1='{y_top+18}' x2='92' y2='{y_top+24+fl_h}' stroke='#dc2626' stroke-width='1.6'/>"
-                    svg_3d = f"<div style='margin-top:10px; text-align:center; background:#fff; padding:10px; border:1px solid #cbd5e1; border-radius:8px; direction:ltr;'><div style='font-size:12px; font-weight:bold; color:#0f2942; margin-bottom:4px;'>المقطع الرأسي المجسم للمصعد ونظام التعليق ({m_type} | {stops} Stops)</div><svg width='320' height='{h_tot}' xmlns='http://w3.org' style='font-family:sans-serif;'><polygon points='60,{y_top+24} 140,{y_top+24} 160,{y_top+10} 80,{y_top+10}' fill='#f1f5f9' stroke='#0f2942' stroke-width='1.5'/><rect x='60' y='{y_top+24}' width='80' height='{stops*fl_h+16}' fill='#f8fafc' stroke='#0f2942' stroke-width='1.8'/><polygon points='140,{y_top+24} 160,{y_top+10} 160,{y_top+10+stops*fl_h+16} 140,{y_top+24+stops*fl_h+16}' fill='#e2e8f0' stroke='#0f2942' stroke-width='1.5'/>{mr_box}{floors_svg}{ropes_svg}<rect x='76' y='{y_top+28+fl_h}' width='32' height='26' fill='#0284c7' opacity='0.85' stroke='#0f2942' stroke-width='1.4'/><text x='92' y='{y_top+44+fl_h}' font-size='8' font-weight='bold' fill='#fff' text-anchor='middle'>CAB</text><rect x='64' y='{y_top+28+(stops-1)*fl_h}' width='8' height='22' fill='#475569'/><rect x='60' y='{y_top+24+stops*fl_h}' width='80' height='16' fill='#cbd5e1' stroke='#0f2942'/><text x='100' y='{y_top+35+stops*fl_h}' font-size='8' font-weight='bold' fill='#0f2942' text-anchor='middle'>PIT (120 cm)</text></svg></div>"
+                    fl_h = 56
+                    tot_h = stops * fl_h + 135
+                    y0 = 85 if "MR (" in m_type else 52
+                    defs_3d = """<defs>
+                        <linearGradient id='wallL' x1='0' y1='0' x2='1' y2='0'><stop offset='0%' stop-color='#cbd5e1'/><stop offset='100%' stop-color='#e2e8f0'/></linearGradient>
+                        <linearGradient id='wallR' x1='0' y1='0' x2='1' y2='0'><stop offset='0%' stop-color='#94a3b8'/><stop offset='100%' stop-color='#cbd5e1'/></linearGradient>
+                        <linearGradient id='cabGrad' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#0284c7'/><stop offset='100%' stop-color='#0369a1'/></linearGradient>
+                        <linearGradient id='motGrad' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#1e293b'/><stop offset='100%' stop-color='#475569'/></linearGradient>
+                    </defs>"""
+                    shaft_b = y0 + stops * fl_h + 32
+                    iso_shaft = f"""
+                        <polygon points='130,{y0} 230,{y0-35} 330,{y0} 230,{y0+35}' fill='#e2e8f0' stroke='#0f2942' stroke-width='1.5'/>
+                        <polygon points='130,{y0} 230,{y0-35} 230,{shaft_b-35} 130,{shaft_b}' fill='url(#wallL)' stroke='#0f2942' stroke-width='1.5'/>
+                        <polygon points='230,{y0-35} 330,{y0} 330,{shaft_b} 230,{shaft_b-35}' fill='url(#wallR)' stroke='#0f2942' stroke-width='1.5'/>
+                        <polygon points='130,{shaft_b} 230,{shaft_b-35} 330,{shaft_b} 230,{shaft_b+35}' fill='#64748b' stroke='#0f2942' stroke-width='1.5'/>
+                        <line x1='185' y1='{y0-12}' x2='185' y2='{shaft_b+12}' stroke='#334155' stroke-width='2.5'/>
+                        <line x1='275' y1='{y0-12}' x2='275' y2='{shaft_b+12}' stroke='#334155' stroke-width='2.5'/>
+                    """
+                    if "MR (" in m_type:
+                        mr_3d = f"""
+                        <polygon points='115,{y0-42} 230,{y0-82} 345,{y0-42} 230,{y0-2}' fill='#f8fafc' stroke='#0f2942' stroke-width='1.8'/>
+                        <polygon points='115,{y0-42} 230,{y0-2} 230,{y0+8} 115,{y0-32}' fill='#94a3b8' stroke='#0f2942' stroke-width='1.5'/>
+                        <polygon points='230,{y0-2} 345,{y0-42} 345,{y0-32} 230,{y0+8}' fill='#64748b' stroke='#0f2942' stroke-width='1.5'/>
+                        <ellipse cx='225' cy='{y0-45}' rx='22' ry='14' fill='url(#motGrad)' stroke='#0f2942' stroke-width='1.5'/>
+                        <ellipse cx='242' cy='{y0-38}' rx='14' ry='18' fill='#0284c7' stroke='#0f2942' stroke-width='1.5'/>
+                        <rect x='268' y='{y0-58}' width='22' height='28' transform='skewY(18)' fill='#e2e8f0' stroke='#0f2942' stroke-width='1.3'/>
+                        <line x1='355' y1='{y0-42}' x2='410' y2='{y0-42}' stroke='#0f2942' stroke-dasharray='3,2'/>
+                        <text x='415' y='{y0-38}' font-size='10' font-weight='bold' fill='#0f2942'>Machine Room (MR)</text>
+                        """
+                    else:
+                        mr_3d = f"""
+                        <polygon points='165,{y0-6} 265,{y0-40} 275,{y0-35} 175,{y0-1}' fill='#1e293b'/>
+                        <ellipse cx='215' cy='{y0-16}' rx='18' ry='11' fill='url(#motGrad)' stroke='#0f2942' stroke-width='1.5'/>
+                        <ellipse cx='230' cy='{y0-10}' rx='11' ry='15' fill='#0284c7' stroke='#0f2942' stroke-width='1.5'/>
+                        <line x1='245' y1='{y0-14}' x2='365' y2='{y0-14}' stroke='#0284c7' stroke-dasharray='3,2'/>
+                        <text x='370' y='{y0-10}' font-size='10' font-weight='bold' fill='#0284c7'>Gearless MRL Motor (Inside Shaft)</text>
+                        """
+                    cab_y = y0 + fl_h + 12
+                    cwt_y = y0 + (stops - 1) * fl_h + 8
+                    cwt_3d = f"""
+                        <polygon points='150,{cwt_y} 172,{cwt_y-8} 172,{cwt_y+28} 150,{cwt_y+36}' fill='#475569' stroke='#0f2942' stroke-width='1.3'/>
+                        <polygon points='172,{cwt_y-8} 182,{cwt_y-4} 182,{cwt_y+32} 172,{cwt_y+28}' fill='#334155' stroke='#0f2942' stroke-width='1.3'/>
+                        <line x1='150' y1='{cwt_y+9}' x2='172' y2='{cwt_y+1}' stroke='#cbd5e1' stroke-width='0.9'/>
+                        <line x1='150' y1='{cwt_y+18}' x2='172' y2='{cwt_y+10}' stroke='#cbd5e1' stroke-width='0.9'/>
+                        <line x1='150' y1='{cwt_y+27}' x2='172' y2='{cwt_y+19}' stroke='#cbd5e1' stroke-width='0.9'/>
+                    """
+                    cab_3d = f"""
+                        <polygon points='195,{cab_y} 245,{cab_y-17} 295,{cab_y} 245,{cab_y+17}' fill='#38bdf8' stroke='#0f2942' stroke-width='1.5'/>
+                        <polygon points='195,{cab_y} 245,{cab_y+17} 245,{cab_y+56} 195,{cab_y+39}' fill='url(#cabGrad)' stroke='#0f2942' stroke-width='1.5'/>
+                        <polygon points='245,{cab_y+17} 295,{cab_y} 295,{cab_y+39} 245,{cab_y+56}' fill='#0369a1' stroke='#0f2942' stroke-width='1.5'/>
+                        <polygon points='256,{cab_y+14} 284,{cab_y+4} 284,{cab_y+42} 256,{cab_y+52}' fill='#e0f2fe' stroke='#0f2942' stroke-width='1.2'/>
+                        <line x1='270' y1='{cab_y+9}' x2='270' y2='{cab_y+47}' stroke='#0f2942' stroke-width='1.2'/>
+                        <text x='220' y='{cab_y+30}' font-size='9' font-weight='bold' fill='#ffffff' transform='skewY(18)' text-anchor='middle'>CABIN</text>
+                    """
+                    if "2:1" in m_type:
+                        ropes_3d = f"""
+                        <line x1='226' y1='{y0-6}' x2='226' y2='{cab_y-4}' stroke='#dc2626' stroke-width='1.5'/>
+                        <line x1='234' y1='{y0-6}' x2='234' y2='{cab_y-4}' stroke='#dc2626' stroke-width='1.5'/>
+                        <circle cx='230' cy='{cab_y-4}' r='6' fill='#f59e0b' stroke='#0f2942' stroke-width='1.4'/>
+                        <line x1='164' y1='{y0-10}' x2='164' y2='{cwt_y-6}' stroke='#dc2626' stroke-width='1.4'/>
+                        <circle cx='164' cy='{cwt_y-6}' r='5' fill='#f59e0b' stroke='#0f2942' stroke-width='1.2'/>
+                        """
+                    else:
+                        ropes_3d = f"""
+                        <line x1='230' y1='{y0-6}' x2='230' y2='{cab_y}' stroke='#dc2626' stroke-width='2.2'/>
+                        <line x1='164' y1='{y0-10}' x2='164' y2='{cwt_y-4}' stroke='#dc2626' stroke-width='1.8'/>
+                        """
+                    slabs_3d = ""
+                    for i in range(stops):
+                        fy = y0 + 28 + i * fl_h
+                        lbl = "G (Ground)" if i == stops - 1 else f"Floor {stops - 1 - i}"
+                        slabs_3d += f"""
+                        <polygon points='330,{fy} 375,{fy+15} 375,{fy+22} 330,{fy+7}' fill='#94a3b8' stroke='#0f2942' stroke-width='1.1'/>
+                        <polygon points='288,{fy-14} 316,{fy-4} 316,{fy+24} 288,{fy+14}' fill='#cbd5e1' stroke='#0f2942' stroke-width='1.1'/>
+                        <line x1='378' y1='{fy+18}' x2='405' y2='{fy+18}' stroke='#64748b' stroke-dasharray='2,2'/>
+                        <text x='410' y='{fy+21}' font-size='9.5' font-weight='bold' fill='#1e293b'>Stop {stops-i}: {lbl}</text>
+                        """
+                    pit_3d = f"""
+                        <rect x='225' y='{shaft_b+5}' width='8' height='16' fill='#f59e0b' stroke='#0f2942' stroke-width='1'/>
+                        <rect x='160' y='{shaft_b-2}' width='7' height='14' fill='#f59e0b' stroke='#0f2942' stroke-width='1'/>
+                        <line x1='95' y1='{y0}' x2='95' y2='{y0+28}' stroke='#059669' stroke-width='1.3' marker-start='url(#arrG)' marker-end='url(#arrG)'/>
+                        <text x='88' y='{y0+16}' font-size='8.5' font-weight='bold' fill='#059669' text-anchor='end'>OH ≥ 380 cm</text>
+                        <line x1='95' y1='{shaft_b-18}' x2='95' y2='{shaft_b+18}' stroke='#dc2626' stroke-width='1.3' marker-start='url(#arr)' marker-end='url(#arr)'/>
+                        <text x='88' y='{shaft_b+4}' font-size='8.5' font-weight='bold' fill='#dc2626' text-anchor='end'>Pit ≥ 120 cm</text>
+                    """
+                    svg_3d = f"""<div style='margin-top:12px; text-align:center; background:#fff; padding:12px; border:1px solid #cbd5e1; border-radius:8px; direction:ltr;'>
+                    <div style='font-size:12px; font-weight:bold; color:#0f2942; margin-bottom:6px;'>المقطع الرأسي الهندسي المجسم للمصعد ونظام التعليق (3D Isometric Elevation — {m_type} | {stops} Stops)</div>
+                    <svg width='520' height='{tot_h}' xmlns='http://w3.org' style='font-family:sans-serif;'>
+                        {defs_3d}{iso_shaft}{cwt_3d}{cab_3d}{ropes_3d}{mr_3d}{slabs_3d}{pit_3d}
+                    </svg></div>"""
                     svg_cad = svg_cad + svg_3d
                     st.success(f"*Car DBG: {car_dbg} سم ({car_rail})* | *CWT DBG: {cwt_dbg} سم ({cwt_rail})* | عتبة الباب الداخلية: *{door_op} سم*")
                     show_report("مخطط شبلونة البئر والسكك (SBC 1101 & EN 81-20)", [f"البئر الصافي: {sw}×{sd} سم | الفتحات: {doors_cfg} | الحمولة: {load} كجم ({prs} أشخاص)", f"عتبة الباب الداخلية (Door Sill): {dtype} — الفتحة الصافية {door_op}×{door_h} سم (الفتحة الإنشائية: {rough_w}×{rough_h} سم)", f"سكك الكابينة: {car_rail} | المسافة البينية Car DBG: {car_dbg} سم (سنتر السكة من الخلف: {rail_y_offset} سم)", f"سكك ثقل الموازنة: {cwt_rail} | المسافة البينية CWT DBG: {cwt_dbg} سم", f"اشتراطات الأعمال المدنية والكهرباء (KSA): عمق الحفرة (Pit) ≥ 120 سم | ارتفاع الدور الأخير (Overhead) ≥ 380 سم | التغذية: 380V / 3-Phase / 60Hz"], svg=svg_cad)
