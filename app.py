@@ -156,7 +156,7 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
        stops = c11.number_input("عدد الوقفات:", 2, 30, 4)
        pit_cm = c12.number_input("عمق الحفرة Pit (سم):", 30, 320, 150)
        oh_cm = c13.number_input("الارتفاع العلوي OH (سم):", 340, 600, 400)
-            if st.button("اعتماد الحساب والمخطط الهندسي ✨", key="b_shaft"):
+       if st.button("اعتماد الحساب والمخطط الهندسي ✨", key="b_shaft"):
                 d_zone_cm = 18 if "تلسكوبي" in dtype else 12
                 if "90°" in doors_cfg:
                     cw = "يمين (Right)"
