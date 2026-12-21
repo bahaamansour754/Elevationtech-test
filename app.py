@@ -50,7 +50,20 @@ def show_report(title, items, svg=""):
     <div style='margin-top:25px; padding-top:12px; border-top:1px dashed #94a3b8; display:flex; justify-content:space-between; gap:15px; font-size:13px; color:#334155;'><div><b>المهندس المسؤول:</b> م. بهاء منصور <button class='no-print' onclick="c1.getContext('2d').clearRect(0,0,220,75)" style='font-size:10px; cursor:pointer;'>مسح</button><br><canvas id='c1' width='220' height='75' style='border:1px dashed #cbd5e1; border-radius:6px; background:#f8fafc; touch-action:none; margin-top:4px;'></canvas></div><div><b>اعتماد العميل / الاستشاري:</b> <button class='no-print' onclick="c2.getContext('2d').clearRect(0,0,220,75)" style='font-size:10px; cursor:pointer;'>مسح</button><br><canvas id='c2' width='220' height='75' style='border:1px dashed #cbd5e1; border-radius:6px; background:#f8fafc; touch-action:none; margin-top:4px;'></canvas></div></div><script>['c1','c2'].forEach(function(id,i){{var c=document.getElementById(id),x=c.getContext('2d'),d=0;x.lineWidth=2;x.strokeStyle=i?'#0284c7':'#0f2942';c.onpointerdown=function(e){{d=1;var r=c.getBoundingClientRect();x.beginPath();x.moveTo(e.clientX-r.left,e.clientY-r.top)}};c.onpointermove=function(e){{if(d){{var r=c.getBoundingClientRect();x.lineTo(e.clientX-r.left,e.clientY-r.top);x.stroke()}}}};window.addEventListener('pointerup',function(){{d=0}})}});</script>
     <div style='margin-top:12px; text-align:center; font-size:11px; color:#94a3b8;'>Elevation Tech Engineering Platform | المملكة العربية السعودية — جميع الحسابات مطابقة للكود السعودي SBC 1101 & EN 81-20</div>
     </div></div>"""
-    st.markdown(f"<h3 class='no-print'>📄 معاينة التقرير الرسمي ({len(st.session_state.all_rep)} بنود)</h3>", unsafe_allow_html=True)
+    st.markdown(f"<h3 class='no-print'>📄 معاينة التقرير الفني المعتمد ({len(st.session_state.all_rep)})</h3>", unsafe_allow_html=True)
+    with st.expander("✍️ لوحة التوقيع المباشر للمهندس المعتمد (ارسم توقيعك بالماوس أو بإصبعك من الجوال)", expanded=True):
+        from streamlit_drawable_canvas import st_canvas
+        from PIL import Image
+        import io
+        c_sig, _ = st.columns([1, 2])
+        with c_sig:
+            canvas_res = st_canvas(fill_color="rgba(255,255,255,0)", stroke_width=2.5, stroke_color="#1e3a8a", background_color="#ffffff", height=95, width=260, drawing_mode="freedraw", key=f"sig_{ref_no}")
+        sig_img = ""
+        if canvas_res.image_data is not None and canvas_res.image_data[:, :, 3].sum() > 0:
+            buf = io.BytesIO()
+            Image.fromarray(canvas_res.image_data.astype("uint8")).save(buf, format="PNG")
+            sig_img = f"<br><img src='data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}' style='height:46px; margin-top:4px;'/>"
+    html = html.replace("م. بهاء منصور", f"م. بهاء منصور{sig_img}")
     st.markdown(html, unsafe_allow_html=True)
     st.info("💡 للطباعة أو الحفظ كملف PDF نظيف بالشعار والترويسة: اضغط Ctrl + P (أو مشاركة -> طباعة من الجوال).")
     st.download_button("⬇️ تحميل التقرير الرسمي كملف جاهز للطباعة (HTML/PDF)", data=f"<!DOCTYPE html><html dir='rtl'><head><meta charset='utf-8'><title>{project_name}</title><style>@media print {{ * {{ -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }} }}</style></head><body style='margin:20px;'>{html}<script>window.onload=function(){{window.print();}}</script></body></html>", file_name=f"Report_{project_name}.html", mime="text/html")
