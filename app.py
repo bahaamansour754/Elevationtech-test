@@ -303,7 +303,7 @@ elif section == "🛗 هندسة المصاعد (Elevators)":
                     """
                     svg_3d = f"""<div style='margin-top:12px; text-align:center; background:#fff; padding:12px; border:1px solid #cbd5e1; border-radius:8px; direction:ltr;'>
                     <div style='font-size:12px; font-weight:bold; color:#0f2942; margin-bottom:6px;'>المقطع الرأسي الهندسي المجسم للمصعد ونظام التعليق (3D Isometric Elevation — {m_type} | {stops} Stops)</div>
-                    <svg width='520' height='{tot_h}' xmlns='http://w3.org' style='font-family:sans-serif;'>
+                    <svg width='520' height='{tot_h}' style='font-family:sans-serif;'>
                         {defs_3d}{iso_shaft}{cwt_3d}{cab_3d}{ropes_3d}{mr_3d}{slabs_3d}{pit_3d}
                     </svg></div>"""
                     svg_cad = svg_cad + svg_3d
